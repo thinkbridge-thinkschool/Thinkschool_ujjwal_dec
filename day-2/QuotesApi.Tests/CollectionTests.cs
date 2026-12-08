@@ -62,7 +62,7 @@ public class CollectionTests
         var collection = new Collection("Favourites", "owner-1");
         collection.AddItem(7, FixedNow);
 
-        Assert.True(collection.RemoveItem(7));
+        collection.RemoveItem(7);
         collection.AddItem(7, FixedNow);
 
         Assert.Equal(7, Assert.Single(collection.Items).QuoteId);

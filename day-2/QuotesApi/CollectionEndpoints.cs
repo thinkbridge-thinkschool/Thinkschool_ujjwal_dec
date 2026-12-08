@@ -36,7 +36,8 @@ public static class CollectionEndpoints
         group.MapDelete("/{id:int}/items/{quoteId:int}", async (int id, int quoteId, ICollectionRepository repo, CancellationToken ct) =>
         {
             if (await repo.GetByIdAsync(id, ct) is not { } collection) return Results.NotFound();
-            if (!collection.RemoveItem(quoteId)) return Results.NotFound();
+                        if (collection.Items.All(i => i.QuoteId != quoteId)) return Results.NotFound();
+            collection.RemoveItem(quoteId);
 
             await repo.UpdateAsync(collection, ct);
             return Results.NoContent();

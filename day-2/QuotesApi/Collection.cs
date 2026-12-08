@@ -38,14 +38,13 @@ public class Collection
         Version++;
     }
 
-    public bool RemoveItem(int quoteId)
+        public void RemoveItem(int quoteId)
     {
-        var item = _items.FirstOrDefault(i => i.QuoteId == quoteId);
-        if (item is null) return false;
+        var item = _items.FirstOrDefault(i => i.QuoteId == quoteId)
+            ?? throw new DomainException("quoteId", $"Quote {quoteId} is not in this collection.");
 
         _items.Remove(item);
         Version++;
-        return true;
     }
 }
 
