@@ -1,6 +1,5 @@
 // TokenService.cs
 using System.Security.Claims;
-using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -30,6 +29,6 @@ public sealed class TokenService(IOptions<JwtOptions> options, IClock clock)
         return (new JsonWebTokenHandler().CreateToken(descriptor), _jwt.AccessTokenMinutes * 60);
     }
 
-    // Random, unguessable. This task only returns it; a refresh endpoint isn't part of this task.
-    public static string CreateRefreshToken() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+    public (RefreshToken Token, string RawValue) IssueRefreshToken(int userId, Guid familyId) =>
+        RefreshToken.Issue(userId, familyId, clock.UtcNow.UtcDateTime, TimeSpan.FromDays(_jwt.RefreshTokenDays));
 }
