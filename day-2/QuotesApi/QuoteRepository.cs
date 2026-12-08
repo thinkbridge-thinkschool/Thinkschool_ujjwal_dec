@@ -9,8 +9,9 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
             .Skip((page - 1) * size).Take(size)
             .ToListAsync(ct);
 
+    // Tracked, so the caller can change the quote and then call UpdateAsync.
     public Task<Quote?> GetByIdAsync(int id, CancellationToken ct) =>
-        db.Quotes.AsNoTracking().FirstOrDefaultAsync(q => q.Id == id, ct);
+        db.Quotes.FirstOrDefaultAsync(q => q.Id == id, ct);
 
     public async Task<Quote> AddAsync(Quote quote, CancellationToken ct)
     {
@@ -20,10 +21,9 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
         return quote;
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken ct)
+    public async Task UpdateAsync(Quote quote, CancellationToken ct)
     {
-        var rows = await db.Quotes.Where(q => q.Id == id).ExecuteDeleteAsync(ct);
-        logger.LogInformation("Delete quote {QuoteId} affected {Rows} rows", id, rows);
-        return rows > 0;
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Updated quote {QuoteId} (deleted: {IsDeleted})", quote.Id, quote.IsDeleted);
     }
 }

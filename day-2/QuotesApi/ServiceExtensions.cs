@@ -11,7 +11,7 @@ public static class ServiceExtensions
         services.AddScoped<ICollectionRepository, CollectionRepository>();
         services.AddProblemDetails();
         services.AddSingleton<IClock, SystemClock>();
-        services.AddTransient<IQuoteRequestValidator, QuoteRequestValidator>();
+        
         return services;
     }
 }

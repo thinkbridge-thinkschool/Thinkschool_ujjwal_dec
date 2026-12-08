@@ -7,6 +7,8 @@ public class QuoteDbContext(DbContextOptions<QuoteDbContext> options) : DbContex
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Quote>().HasQueryFilter(q => !q.IsDeleted);
+
         modelBuilder.Entity<Collection>(b =>
         {
             b.Property(c => c.Name).HasMaxLength(Collection.MaxNameLength).IsRequired();

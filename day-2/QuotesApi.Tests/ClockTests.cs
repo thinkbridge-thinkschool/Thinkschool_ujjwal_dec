@@ -25,8 +25,11 @@ public class ClockTests(WebApplicationFactory<Program> factory) : IClassFixture<
 
         var response = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         response.EnsureSuccessStatusCode();
-        var quote = await response.Content.ReadFromJsonAsync<Quote>();
+        var quote = await response.Content.ReadFromJsonAsync<QuoteResponse>();
 
         Assert.Equal(fixedNow.UtcDateTime, quote!.CreatedAt);
     }
+
+    // Quote has private setters now, so the JSON is read into a plain record.
+    private record QuoteResponse(DateTime CreatedAt);
 }

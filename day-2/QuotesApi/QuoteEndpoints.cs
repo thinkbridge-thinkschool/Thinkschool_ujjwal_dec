@@ -15,21 +15,27 @@ public static class QuoteEndpoints
             return Results.Ok(await repo.GetPageAsync(page, size, ct));
         });
 
-        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRequestValidator validator,
-            IQuoteRepository repo, IClock clock, CancellationToken ct) =>
+        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, CancellationToken ct) =>
         {
-            var errors = validator.Validate(req);
-            if (errors.Count > 0) return Results.ValidationProblem(errors);
+            var (quote, error) = Quote.Create(req.Author, req.Text, clock.UtcNow.UtcDateTime);
+            if (error is not null)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { [error.Field] = [error.Message] });
 
-            var quote = await repo.AddAsync(new Quote { Author = req.Author!.Trim(), Text = req.Text!.Trim(), CreatedAt = clock.UtcNow.UtcDateTime }, ct);
-            return Results.Created($"/api/quotes/{quote.Id}", quote);
+            await repo.AddAsync(quote!, ct);
+            return Results.Created($"/api/quotes/{quote!.Id}", quote);
         });
 
         group.MapGet("/{id:int}", async (int id, IQuoteRepository repo, CancellationToken ct) =>
             await repo.GetByIdAsync(id, ct) is { } quote ? Results.Ok(quote) : Results.NotFound());
 
+        // Soft delete. The query filter hides deleted quotes, so a second DELETE gets 404.
         group.MapDelete("/{id:int}", async (int id, IQuoteRepository repo, CancellationToken ct) =>
-            await repo.DeleteAsync(id, ct) ? Results.NoContent() : Results.NotFound());
+        {
+            if (await repo.GetByIdAsync(id, ct) is not { } quote) return Results.NotFound();
+            quote.Delete();
+            await repo.UpdateAsync(quote, ct);
+            return Results.NoContent();
+        });
 
         return app;
     }
