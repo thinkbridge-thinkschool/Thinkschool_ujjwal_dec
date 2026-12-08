@@ -9,7 +9,8 @@ public class QuoteDeleteTests(WebApplicationFactory<Program> factory) : IClassFi
     public async Task Deleted_quote_is_not_found()
     {
         var dbPath = Path.Combine(Path.GetTempPath(), $"quotes-delete-{Guid.NewGuid():N}.db");
-        var client = factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:Quotes", $"Data Source={dbPath}")).CreateClient();
+                var client = await factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:Quotes", $"Data Source={dbPath}").UseTestAuth())
+            .CreateClient().LoginAsync();
 
         var created = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var id = (await created.Content.ReadFromJsonAsync<IdResponse>())!.Id;

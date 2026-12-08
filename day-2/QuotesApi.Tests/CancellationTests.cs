@@ -46,16 +46,17 @@ public class CancellationTests(WebApplicationFactory<Program> factory) : IClassF
     {
         var probe = new Probe();
         var dbPath = Path.Combine(Path.GetTempPath(), $"quotes-cancel-{Guid.NewGuid():N}.db");
-        var client = factory.WithWebHostBuilder(b =>
+         var client = await factory.WithWebHostBuilder(b =>
         {
             b.UseSetting("ConnectionStrings:Quotes", $"Data Source={dbPath}");
+            b.UseTestAuth();
             b.ConfigureTestServices(s =>
             {
                 s.AddScoped<CollectionRepository>();
                 s.AddScoped<ICollectionRepository>(sp =>
                     new SlowCollectionRepository(sp.GetRequiredService<CollectionRepository>(), probe));
             });
-        }).CreateClient();
+        }).CreateClient().LoginAsync();
 
         // Arrange: a quote and a collection, created normally.
         var quote = await (await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" }))

@@ -14,14 +14,17 @@ public class ClockTests(WebApplicationFactory<Program> factory) : IClassFixture<
     [Fact]
     public async Task New_quote_gets_its_time_from_the_injected_clock()
     {
-        var fixedNow = new DateTimeOffset(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
+                // Fixed, but close to real time: the token is minted with this clock
+        // and validated against the real clock, so it must not be already expired.
+        var fixedNow = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 60);
         var dbPath = Path.Combine(Path.GetTempPath(), $"quotes-clock-{Guid.NewGuid():N}.db");
 
-        var client = factory.WithWebHostBuilder(b =>
+                var client = await factory.WithWebHostBuilder(b =>
         {
             b.UseSetting("ConnectionStrings:Quotes", $"Data Source={dbPath}");
+            b.UseTestAuth();
             b.ConfigureTestServices(s => s.AddSingleton<IClock>(new FakeClock(fixedNow)));
-        }).CreateClient();
+        }).CreateClient().LoginAsync();
 
         var response = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         response.EnsureSuccessStatusCode();

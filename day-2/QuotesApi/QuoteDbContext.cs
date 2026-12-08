@@ -5,8 +5,15 @@ public class QuoteDbContext(DbContextOptions<QuoteDbContext> options) : DbContex
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<Collection> Collections => Set<Collection>();
 
+    public DbSet<User> Users => Set<User>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<User>(e =>
+        {
+            e.Property(u => u.Email).HasMaxLength(User.MaxEmailLength).IsRequired();
+            e.HasIndex(u => u.Email).IsUnique();
+        });
+        
         modelBuilder.Entity<Quote>().HasQueryFilter(q => !q.IsDeleted);
 
         modelBuilder.Entity<Collection>(b =>

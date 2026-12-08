@@ -23,7 +23,7 @@ public static class QuoteEndpoints
 
             await repo.AddAsync(quote!, ct);
             return Results.Created($"/api/quotes/{quote!.Id}", quote);
-        });
+        }).RequireAuthorization();
 
         group.MapGet("/{id:int}", async (int id, IQuoteRepository repo, CancellationToken ct) =>
             await repo.GetByIdAsync(id, ct) is { } quote ? Results.Ok(quote) : Results.NotFound());
@@ -35,7 +35,7 @@ public static class QuoteEndpoints
             quote.Delete();
             await repo.UpdateAsync(quote, ct);
             return Results.NoContent();
-        });
+        }).RequireAuthorization();
 
         return app;
     }

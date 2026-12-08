@@ -17,7 +17,7 @@ public class CollectionEndpointTests : IDisposable
     [Fact]
     public async Task Adding_the_same_quote_twice_returns_400()
     {
-        var client = _factory.CreateClient();
+        var client = await _factory.WithWebHostBuilder(b => b.UseTestAuth()).CreateClient().LoginAsync();
         var quote = await PostAsync<IdResponse>(client, "/api/quotes", new { author = "Ada", text = "Hello" });
         var collection = await PostAsync<IdResponse>(client, "/api/collections", new { name = "Favourites", ownerId = "owner-1" });
 
