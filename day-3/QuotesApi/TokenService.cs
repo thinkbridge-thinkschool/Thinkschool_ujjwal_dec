@@ -18,7 +18,8 @@ public sealed class TokenService(IOptions<JwtOptions> options, IClock clock)
             Subject = new ClaimsIdentity(
             [
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email)
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim("scope", "quotes.write")
             ]),
             IssuedAt = now,
             NotBefore = now,

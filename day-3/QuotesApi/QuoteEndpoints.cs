@@ -1,4 +1,6 @@
 // QuoteEndpoints.cs
+
+using System.Security.Claims;
 public static class QuoteEndpoints
 {
     public static IEndpointRouteBuilder MapQuoteEndpoints(this IEndpointRouteBuilder app)
@@ -15,15 +17,15 @@ public static class QuoteEndpoints
             return Results.Ok(await repo.GetPageAsync(page, size, ct));
         });
 
-        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, CancellationToken ct) =>
+        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, CancellationToken ct) =>
         {
-            var (quote, error) = Quote.Create(req.Author, req.Text, clock.UtcNow.UtcDateTime);
+           var (quote, error) = Quote.Create(req.Author, req.Text, clock.UtcNow.UtcDateTime, user.FindFirstValue("sub") ?? "");
             if (error is not null)
                 return Results.ValidationProblem(new Dictionary<string, string[]> { [error.Field] = [error.Message] });
 
             await repo.AddAsync(quote!, ct);
             return Results.Created($"/api/quotes/{quote!.Id}", quote);
-        }).RequireAuthorization();
+        }).RequireAuthorization("can-edit-quotes");
 
         group.MapGet("/{id:int}", async (int id, IQuoteRepository repo, CancellationToken ct) =>
             await repo.GetByIdAsync(id, ct) is { } quote ? Results.Ok(quote) : Results.NotFound());
@@ -35,7 +37,7 @@ public static class QuoteEndpoints
             quote.Delete();
             await repo.UpdateAsync(quote, ct);
             return Results.NoContent();
-        }).RequireAuthorization();
+        }).RequireAuthorization("can-edit-quotes", "can-delete-own-quote");
 
         return app;
     }

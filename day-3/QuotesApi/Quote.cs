@@ -8,10 +8,13 @@ public class Quote
     public string Text { get; private set; } = "";
     public DateTime CreatedAt { get; private set; }
     public bool IsDeleted { get; private set; }
+    public string OwnerId { get; private set; } = "";
 
     private Quote() { }   // for EF
 
-    public static QuoteResult Create(string? author, string? text, DateTime createdAtUtc)
+    
+
+    public static QuoteResult Create(string? author, string? text, DateTime createdAtUtc, string ownerId)
     {
         var a = (author ?? "").Trim();
         var t = (text ?? "").Trim();
@@ -21,7 +24,7 @@ public class Quote
         if (a.Length is < 1 or > MaxAuthorLength)
             return QuoteResult.Fail("author", $"author must be 1-{MaxAuthorLength} characters.");
 
-        return new QuoteResult(new Quote { Author = a, Text = t, CreatedAt = createdAtUtc }, null);
+        return new QuoteResult(new Quote { Author = a, Text = t, CreatedAt = createdAtUtc, OwnerId = ownerId }, null);
     }
 
     public void Delete() => IsDeleted = true;

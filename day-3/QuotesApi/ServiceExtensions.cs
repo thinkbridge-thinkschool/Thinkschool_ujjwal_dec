@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.AspNetCore.Authorization;
 
 public static class ServiceExtensions
 {
@@ -32,6 +33,7 @@ services.AddAuthentication("LocalOrEntra")
     .AddJwtBearer("Entra", o =>
     {
         o.Authority = entraIssuer;   // downloads Entra's public signing keys (JWKS) automatically
+        o.MapInboundClaims = false; 
         o.TokenValidationParameters = new TokenValidationParameters
         {
             ValidAudience = config["Entra:ClientId"],
@@ -48,8 +50,15 @@ services.AddAuthentication("LocalOrEntra")
                 var raw = header["Bearer ".Length..].Trim();
                 var handler = new JsonWebTokenHandler();
                 // Reading the issuer only picks the checker; the chosen scheme still fully validates the token.
-                if (handler.CanReadToken(raw) && handler.ReadJsonWebToken(raw).Issuer == entraIssuer)
-                    return "Entra";
+                try
+                {
+                    if (handler.CanReadToken(raw) && handler.ReadJsonWebToken(raw).Issuer == entraIssuer)
+                        return "Entra";
+                }
+                catch (ArgumentException)
+                {
+                    // Unreadable token: let the Local scheme reject it with a normal 401, not a 500.
+                }
             }
             return "Local";
         };
@@ -57,6 +66,7 @@ services.AddAuthentication("LocalOrEntra")
 services.AddOptions<JwtBearerOptions>("Local")
     .Configure<IOptions<JwtOptions>>((o, jwtOptions) =>
     {
+        o.MapInboundClaims = false;
         var jwt = jwtOptions.Value;
         o.TokenValidationParameters = new TokenValidationParameters
         {
@@ -66,8 +76,21 @@ services.AddOptions<JwtBearerOptions>("Local")
             ClockSkew = TimeSpan.Zero   // expired means expired, no 5-minute grace
         };
     });
-    services.AddAuthorization();
+    services.AddAuthorization(options =>
+    {
+    // Claim-based: the token must carry the quotes.write scope.
+    // Our tokens put scopes in "scope", Entra puts them in "scp"; both are space-separated lists.
+    options.AddPolicy("can-edit-quotes", p => p.RequireAssertion(ctx =>
+        ctx.User.FindAll(c => c.Type is "scope" or "scp")
+            .SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Contains("quotes.write")));
+
+    options.AddPolicy("can-delete-own-quote", p => p.AddRequirements(new QuoteOwnerRequirement()));
+    });
+    // Custom requirement: only the quote's owner may delete it.
+    
         
-        return services;
+    services.AddScoped<IAuthorizationHandler, QuoteOwnerHandler>();
+    return services;
     }
 }

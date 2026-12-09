@@ -3,6 +3,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
+using System.Security.Claims;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 
 public static class AuthTestHelper
 {
@@ -25,4 +28,24 @@ public static class AuthTestHelper
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body!.AccessToken);
         return client;
     }
+
+    // Mints a valid token directly (same test key, issuer and audience as the app) for any user and scopes.
+    public static string CreateToken(string sub, params string[] scopes)
+    {
+        var now = DateTime.UtcNow;
+        var claims = new List<Claim> { new("sub", sub) };
+        if (scopes.Length > 0) claims.Add(new Claim("scope", string.Join(' ', scopes)));
+
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = "QuotesApi",
+            Audience = "QuotesApi",
+            Subject = new ClaimsIdentity(claims),
+            IssuedAt = now,
+            NotBefore = now,
+            Expires = now.AddMinutes(5),
+            SigningCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(Convert.FromBase64String(Key)), SecurityAlgorithms.HmacSha256)
+    });
+}
 }
