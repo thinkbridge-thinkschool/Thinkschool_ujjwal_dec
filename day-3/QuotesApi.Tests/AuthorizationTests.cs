@@ -29,6 +29,28 @@ public class AuthorizationTests(WebApplicationFactory<Program> factory) : IClass
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
     }
 
+    // ---------- Quotes ----------
+
+    [Fact]
+    public async Task Post_without_any_token_is_still_401()
+    {
+        var response = await NewClient().PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Expired_token_returns_401_with_invalid_token_header()
+    {
+        var client = NewClient();
+        var token = AuthTestHelper.CreateExpiredToken("user-a", "quotes.write");
+
+        var response = await client.SendAsync(As(token, HttpMethod.Post, "/api/quotes", new { author = "Ada", text = "Hello" }));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Contains("invalid_token", response.Headers.WwwAuthenticate.ToString());
+    }
+
     [Fact]
     public async Task Post_without_write_scope_returns_403()
     {
@@ -66,11 +88,24 @@ public class AuthorizationTests(WebApplicationFactory<Program> factory) : IClass
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
+    // ---------- Collections ----------
+
     [Fact]
-    public async Task Post_without_any_token_is_still_401()
+    public async Task Create_collection_without_token_returns_401()
     {
-        var response = await NewClient().PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
+        var response = await NewClient().PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_collection_without_collections_scope_returns_403()
+    {
+        var client = NewClient();
+        var token = AuthTestHelper.CreateToken("user-a", "quotes.write");   // quotes.write but not collections.write
+
+        var response = await client.SendAsync(As(token, HttpMethod.Post, "/api/collections", new { name = "Stoics", ownerId = "owner-1" }));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 }

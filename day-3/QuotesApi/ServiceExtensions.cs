@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 public static class ServiceExtensions
 {
@@ -80,10 +81,14 @@ services.AddOptions<JwtBearerOptions>("Local")
     {
     // Claim-based: the token must carry the quotes.write scope.
     // Our tokens put scopes in "scope", Entra puts them in "scp"; both are space-separated lists.
-    options.AddPolicy("can-edit-quotes", p => p.RequireAssertion(ctx =>
-        ctx.User.FindAll(c => c.Type is "scope" or "scp")
-            .SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Contains("quotes.write")));
+    // Scopes come in "scope" (our tokens) or "scp" (Entra), as space-separated lists.
+static bool HasScope(ClaimsPrincipal user, string scope) =>
+    user.FindAll(c => c.Type is "scope" or "scp")
+        .SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        .Contains(scope);
+
+options.AddPolicy("can-edit-quotes", p => p.RequireAssertion(ctx => HasScope(ctx.User, "quotes.write")));
+options.AddPolicy("can-edit-collections", p => p.RequireAssertion(ctx => HasScope(ctx.User, "collections.write")));
 
     options.AddPolicy("can-delete-own-quote", p => p.AddRequirements(new QuoteOwnerRequirement()));
     });
