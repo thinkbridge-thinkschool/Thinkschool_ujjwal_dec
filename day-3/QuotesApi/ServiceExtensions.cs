@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 public static class ServiceExtensions
 {
@@ -22,8 +23,38 @@ services.AddOptions<JwtOptions>()
     .ValidateOnStart();
 services.AddSingleton<TokenService>();
 
-services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
-services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+// Two token types: our own JWTs ("Local") and Microsoft Entra JWTs ("Entra").
+// The policy scheme reads the token's issuer and forwards to the right one.
+var entraIssuer = $"https://login.microsoftonline.com/{config["Entra:TenantId"]}/v2.0";
+
+services.AddAuthentication("LocalOrEntra")
+    .AddJwtBearer("Local")
+    .AddJwtBearer("Entra", o =>
+    {
+        o.Authority = entraIssuer;   // downloads Entra's public signing keys (JWKS) automatically
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidAudience = config["Entra:ClientId"],
+            ClockSkew = TimeSpan.Zero
+        };
+    })
+    .AddPolicyScheme("LocalOrEntra", "Local or Entra", o =>
+    {
+        o.ForwardDefaultSelector = ctx =>
+        {
+            var header = ctx.Request.Headers.Authorization.ToString();
+            if (header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                var raw = header["Bearer ".Length..].Trim();
+                var handler = new JsonWebTokenHandler();
+                // Reading the issuer only picks the checker; the chosen scheme still fully validates the token.
+                if (handler.CanReadToken(raw) && handler.ReadJsonWebToken(raw).Issuer == entraIssuer)
+                    return "Entra";
+            }
+            return "Local";
+        };
+    });
+services.AddOptions<JwtBearerOptions>("Local")
     .Configure<IOptions<JwtOptions>>((o, jwtOptions) =>
     {
         var jwt = jwtOptions.Value;
