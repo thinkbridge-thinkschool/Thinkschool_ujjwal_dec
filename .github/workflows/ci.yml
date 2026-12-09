@@ -15,8 +15,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Domain tests
-        run: dotnet test day-3/Tests.Domain
+      - name: Unit tests
+        run: dotnet test day-3/Quotes.Tests.Unit
 
       - name: Integration tests (auth)
         run: dotnet test day-3/QuotesApi.Tests
