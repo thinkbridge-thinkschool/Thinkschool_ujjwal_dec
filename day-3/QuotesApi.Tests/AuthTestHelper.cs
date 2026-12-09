@@ -30,9 +30,23 @@ public static class AuthTestHelper
     }
 
     // Mints a valid token directly (same test key, issuer and audience as the app) for any user and scopes.
+        // A valid token (5 minutes) for any user and scopes.
     public static string CreateToken(string sub, params string[] scopes)
     {
         var now = DateTime.UtcNow;
+        return Mint(sub, scopes, now, now.AddMinutes(5));
+    }
+
+    // A token that expired 5 minutes ago, otherwise identical.
+    public static string CreateExpiredToken(string sub, params string[] scopes)
+    {
+        var now = DateTime.UtcNow;
+        return Mint(sub, scopes, now.AddMinutes(-10), now.AddMinutes(-5));
+    }
+
+    // The shared code that builds the token. The two methods above only choose the times.
+    private static string Mint(string sub, string[] scopes, DateTime issuedAt, DateTime expires)
+    {
         var claims = new List<Claim> { new("sub", sub) };
         if (scopes.Length > 0) claims.Add(new Claim("scope", string.Join(' ', scopes)));
 
@@ -41,11 +55,11 @@ public static class AuthTestHelper
             Issuer = "QuotesApi",
             Audience = "QuotesApi",
             Subject = new ClaimsIdentity(claims),
-            IssuedAt = now,
-            NotBefore = now,
-            Expires = now.AddMinutes(5),
+            IssuedAt = issuedAt,
+            NotBefore = issuedAt,
+            Expires = expires,
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(Convert.FromBase64String(Key)), SecurityAlgorithms.HmacSha256)
-    });
-}
+        });
+    }
 }

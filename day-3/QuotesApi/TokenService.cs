@@ -19,7 +19,7 @@ public sealed class TokenService(IOptions<JwtOptions> options, IClock clock)
             [
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                new Claim("scope", "quotes.write")
+                new Claim("scope", "quotes.write collections.write")
             ]),
             IssuedAt = now,
             NotBefore = now,

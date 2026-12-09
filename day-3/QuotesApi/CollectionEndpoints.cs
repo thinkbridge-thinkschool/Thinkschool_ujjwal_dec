@@ -12,7 +12,7 @@ public static class CollectionEndpoints
             var collection = new Collection(req.Name ?? "", req.OwnerId ?? "");
             await repo.AddAsync(collection, ct);
             return Results.Created($"/api/collections/{collection.Id}", CollectionResponse.From(collection));
-        });
+        }).RequireAuthorization("can-edit-collections");
 
         group.MapGet("/{id:int}", async (int id, ICollectionRepository repo, CancellationToken ct) =>
             await repo.GetByIdAsync(id, ct) is { } c ? Results.Ok(CollectionResponse.From(c)) : Results.NotFound());
@@ -31,7 +31,7 @@ public static class CollectionEndpoints
             collection.AddItem(req.QuoteId.Value, clock.UtcNow.UtcDateTime);
             await repo.UpdateAsync(collection, ct);
             return Results.Ok(CollectionResponse.From(collection));
-        });
+        }).RequireAuthorization("can-edit-collections");
 
         group.MapDelete("/{id:int}/items/{quoteId:int}", async (int id, int quoteId, ICollectionRepository repo, CancellationToken ct) =>
         {
@@ -41,7 +41,7 @@ public static class CollectionEndpoints
 
             await repo.UpdateAsync(collection, ct);
             return Results.NoContent();
-        });
+        }).RequireAuthorization("can-edit-collections");
 
         return app;
     }
