@@ -1,11 +1,10 @@
 // CancellationTests.cs
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
-public class CancellationTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class CancellationTests
 {
     // Records what happened inside the server during the request.
     private sealed class Probe
@@ -42,23 +41,19 @@ public class CancellationTests(WebApplicationFactory<Program> factory) : IClassF
     }
 
     [Fact]
-    public async Task Cancelling_add_item_mid_request_stops_the_work()
+    public async Task AddItem_ClientCancelsMidRequest_StopsWorkAndSavesNothing()
     {
+        // Arrange: the real app (from the factory) with the collection repository wrapped in a slow one.
         var probe = new Probe();
-        var dbPath = Path.Combine(Path.GetTempPath(), $"quotes-cancel-{Guid.NewGuid():N}.db");
-         var client = await factory.WithWebHostBuilder(b =>
+        await using var factory = new QuotesApiFactory();
+        var client = await factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
         {
-            b.UseSetting("ConnectionStrings:Quotes", $"Data Source={dbPath}");
-            b.UseTestAuth();
-            b.ConfigureTestServices(s =>
-            {
-                s.AddScoped<CollectionRepository>();
-                s.AddScoped<ICollectionRepository>(sp =>
-                    new SlowCollectionRepository(sp.GetRequiredService<CollectionRepository>(), probe));
-            });
-        }).CreateClient().LoginAsync();
+            s.AddScoped<CollectionRepository>();
+            s.AddScoped<ICollectionRepository>(sp =>
+                new SlowCollectionRepository(sp.GetRequiredService<CollectionRepository>(), probe));
+        })).CreateClient().LoginAsync();
 
-        // Arrange: a quote and a collection, created normally.
+        // A quote and a collection, created normally.
         var quote = await (await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" }))
             .Content.ReadFromJsonAsync<JsonElement>();
         var collection = await (await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" }))
@@ -72,14 +67,14 @@ public class CancellationTests(WebApplicationFactory<Program> factory) : IClassF
             new { quoteId = quote.GetProperty("id").GetInt32() }, cts.Token);
         await probe.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
         cts.Cancel();
-
-        // Assert: the client saw the cancellation, the token reached the repository, nothing was saved.
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => request);
+        var cancelled = await Record.ExceptionAsync(() => request);
         await probe.Cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.False(probe.Saved);
-
         probe.Slow = false;
         var after = await client.GetFromJsonAsync<JsonElement>($"/api/collections/{collectionId}");
+
+        // Assert: the client saw the cancellation, the token reached the repository, nothing was saved.
+        Assert.IsAssignableFrom<OperationCanceledException>(cancelled);
+        Assert.False(probe.Saved);
         Assert.Equal(0, after.GetProperty("items").GetArrayLength());
     }
 }
