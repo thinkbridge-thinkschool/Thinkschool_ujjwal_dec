@@ -8,6 +8,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20   # the first SQL Server image pull for the integration tests takes a few minutes
     steps:
       - uses: actions/checkout@v4
 
@@ -19,4 +20,5 @@ jobs:
         run: dotnet test day-3/Quotes.Tests.Unit
 
       - name: Integration tests
+        # Testcontainers starts a real SQL Server 2022 container here (Docker is preinstalled on ubuntu-latest).
         run: dotnet test day-3/Quotes.Tests.Integration

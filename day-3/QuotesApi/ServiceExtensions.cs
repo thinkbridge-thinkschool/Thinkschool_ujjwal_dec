@@ -11,8 +11,8 @@ public static class ServiceExtensions
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
     {
-        services.AddDbContext<QuoteDbContext>(o =>
-            o.UseSqlite(config.GetConnectionString("Quotes") ?? "Data Source=quotes.db"));
+        // SQL Server. The connection string is never in appsettings: user-secrets locally, injected by tests.
+        services.AddDbContext<QuoteDbContext>(o => o.UseSqlServer(config.GetConnectionString("Quotes")));
         services.AddScoped<IQuoteRepository, QuoteRepository>();
         services.AddScoped<ICollectionRepository, CollectionRepository>();
         services.AddProblemDetails();

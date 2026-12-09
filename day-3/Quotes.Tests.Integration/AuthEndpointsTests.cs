@@ -5,12 +5,13 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-public class AuthEndpointsTests
+[Collection(SqlServerCollection.Name)]
+public class AuthEndpointsTests(SqlServerFixture sql)
 {
     [Fact]
     public async Task Login_ValidCredentials_Returns200WithTokens()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.PostAsJsonAsync("/api/auth/login",
@@ -26,7 +27,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Login_WrongPassword_Returns401()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.PostAsJsonAsync("/api/auth/login",
@@ -38,7 +39,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Login_MissingPassword_Returns400ProblemNamingCredentials()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.PostAsJsonAsync("/api/auth/login", new { email = AuthTestHelper.Email });
@@ -52,7 +53,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Refresh_ValidToken_ReturnsNewPairThatCanPostQuote()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
         var login = await client.PostAsJsonAsync("/api/auth/login",
             new { email = AuthTestHelper.Email, password = AuthTestHelper.Password });
@@ -71,7 +72,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Refresh_RotatedTokenReused_Returns401AndKillsTheChain()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
         var login = await client.PostAsJsonAsync("/api/auth/login",
             new { email = AuthTestHelper.Email, password = AuthTestHelper.Password });
@@ -90,7 +91,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Refresh_UnknownToken_Returns401()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.PostAsJsonAsync("/api/auth/refresh", new { refresh_token = "never-issued" });
@@ -101,7 +102,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Refresh_AfterRefreshTokenLifetime_Returns401()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
         var login = await client.PostAsJsonAsync("/api/auth/login",
             new { email = AuthTestHelper.Email, password = AuthTestHelper.Password });
@@ -116,7 +117,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Logout_ThenRefreshWithSameToken_Returns401()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
         var login = await client.PostAsJsonAsync("/api/auth/login",
             new { email = AuthTestHelper.Email, password = AuthTestHelper.Password });
@@ -132,7 +133,7 @@ public class AuthEndpointsTests
     [Fact]
     public async Task Logout_UnknownToken_Returns204()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.PostAsJsonAsync("/api/auth/logout", new { refresh_token = "never-issued" });

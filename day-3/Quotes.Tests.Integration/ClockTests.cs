@@ -3,12 +3,13 @@
 using System.Net;
 using System.Net.Http.Json;
 
-public class ClockTests
+[Collection(SqlServerCollection.Name)]
+public class ClockTests(SqlServerFixture sql)
 {
     [Fact]
     public async Task PostQuote_FakeClockAdvanced_StoresFakeClockTimeAsCreatedAt()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = await factory.CreateLoggedInClientAsync();
         factory.Clock.Advance(TimeSpan.FromHours(3));
 
