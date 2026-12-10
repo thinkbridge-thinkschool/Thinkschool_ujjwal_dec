@@ -5,20 +5,31 @@ using Serilog.Context;
 using Serilog.Formatting.Compact;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Azure.Identity;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+// Secrets come from Azure Key Vault when a vault is configured (my Mac: user-secrets; Azure: app settings).
+// Tests and CI set no vault, so they never call Azure. DefaultAzureCredential uses `az login` locally
+// and a managed identity once deployed: no password anywhere.
+if (builder.Configuration["KeyVault:Uri"] is { Length: > 0 } vaultUri)
+    builder.Configuration.AddAzureKeyVault(new Uri(vaultUri), new DefaultAzureCredential());
+
+// Serilog is the only console logger; this removes .NET's default one so nothing is printed twice.
+builder.Logging.ClearProviders();
 // Serilog replaces the default logger. Levels come from the "Serilog" section of appsettings.
 // Output is JSON, so every {Placeholder} becomes a searchable field.
 builder.Services.AddSerilog((services, lc) => lc
     .ReadFrom.Configuration(builder.Configuration)
     .ReadFrom.Services(services)
     .Enrich.FromLogContext()
-    .WriteTo.Console(new RenderedCompactJsonFormatter()));
+    .WriteTo.Console(new RenderedCompactJsonFormatter()),
+    writeToProviders: true);   // also hand each log to other providers, e.g. Azure Monitor's
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // Tracing: one trace per request, with nested spans for EF queries, outgoing HTTP calls
 // and our own "QuotesApi" spans. Exported over OTLP (default: localhost:4317) to a viewer.
-builder.Services.AddOpenTelemetry()
+var otel = builder.Services.AddOpenTelemetry()
     .ConfigureResource(r => r.AddService("QuotesApi"))
     .WithTracing(t => t
         .AddSource(Telemetry.SourceName)
@@ -26,7 +37,10 @@ builder.Services.AddOpenTelemetry()
         .AddEntityFrameworkCoreInstrumentation()
         .AddHttpClientInstrumentation()
         .AddOtlpExporter());
-
+// Production telemetry: traces, metrics and logs to Azure App Insights, only when a connection string exists.
+// The value comes from the Key Vault secret "ApplicationInsights--ConnectionString", never from code.
+if (builder.Configuration["ApplicationInsights:ConnectionString"] is { Length: > 0 } appInsights)
+    otel.UseAzureMonitor(o => o.ConnectionString = appInsights);
 var app = builder.Build();
 
 // Puts this request's TraceId on every log line written while handling it.
