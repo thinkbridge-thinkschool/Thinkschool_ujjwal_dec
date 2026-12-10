@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
+// Singleton, so it takes IOptions: the JWT settings are read once at startup and never change while running.
 public sealed class TokenService(IOptions<JwtOptions> options, IClock clock)
 {
     private readonly JwtOptions _jwt = options.Value;
@@ -23,13 +24,13 @@ public sealed class TokenService(IOptions<JwtOptions> options, IClock clock)
             ]),
             IssuedAt = now,
             NotBefore = now,
-            Expires = now.AddMinutes(_jwt.AccessTokenMinutes),
+            Expires = now.Add(_jwt.AccessTokenLifetime),
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(Convert.FromBase64String(_jwt.Key)), SecurityAlgorithms.HmacSha256)
         };
-        return (new JsonWebTokenHandler().CreateToken(descriptor), _jwt.AccessTokenMinutes * 60);
+        return (new JsonWebTokenHandler().CreateToken(descriptor), (int)_jwt.AccessTokenLifetime.TotalSeconds);
     }
 
     public (RefreshToken Token, string RawValue) IssueRefreshToken(int userId, Guid familyId) =>
-        RefreshToken.Issue(userId, familyId, clock.UtcNow.UtcDateTime, TimeSpan.FromDays(_jwt.RefreshTokenDays));
+        RefreshToken.Issue(userId, familyId, clock.UtcNow.UtcDateTime, _jwt.RefreshTokenLifetime);
 }

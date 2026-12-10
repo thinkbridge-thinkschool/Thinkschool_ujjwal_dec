@@ -16,7 +16,7 @@ public class TokenServiceTests
     {
         var clock = Substitute.For<IClock>();
         clock.UtcNow.Returns(FixedNow);
-        var service = new TokenService(Options.Create(new JwtOptions { Key = TestKey, RefreshTokenDays = 3 }), clock);
+        var service = new TokenService(Options.Create(new JwtOptions { Key = TestKey, RefreshTokenLifetime = TimeSpan.FromDays(3) }), clock);
 
         var (token, _) = service.IssueRefreshToken(1, Guid.NewGuid());
 
@@ -44,7 +44,7 @@ public class TokenServiceTests
     {
         var clock = Substitute.For<IClock>();
         clock.UtcNow.Returns(FixedNow);
-        var service = new TokenService(Options.Create(new JwtOptions { Key = TestKey, AccessTokenMinutes = 20 }), clock);
+        var service = new TokenService(Options.Create(new JwtOptions { Key = TestKey, AccessTokenLifetime = TimeSpan.FromMinutes(20) }), clock);
         var user = User.Create("ada@test.com", "Test@1234");
 
         var (accessToken, expiresIn) = service.CreateAccessToken(user);

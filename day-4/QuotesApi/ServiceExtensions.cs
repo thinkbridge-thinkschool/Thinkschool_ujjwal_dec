@@ -18,11 +18,8 @@ public static class ServiceExtensions
         services.AddProblemDetails();
         services.AddSingleton<IClock, SystemClock>();
 
-        // JWT settings: Issuer/Audience/minutes from appsettings, Key from user-secrets.
-services.AddOptions<JwtOptions>()
-    .Bind(config.GetSection("Jwt"))
-    .Validate(o => !string.IsNullOrWhiteSpace(o.Key), "Jwt:Key is missing (set it with dotnet user-secrets).")
-    .ValidateOnStart();
+        // JWT settings: Issuer/Audience/lifetimes from appsettings, Key from user-secrets. Validated at startup.
+services.AddJwtOptions(config);
 services.AddSingleton<TokenService>();
 
 // Two token types: our own JWTs ("Local") and Microsoft Entra JWTs ("Entra").
@@ -46,6 +43,8 @@ services.AddAuthentication("LocalOrEntra")
         o.ForwardDefaultSelector = ctx =>
             AuthSchemeSelector.Select(ctx.Request.Headers.Authorization.ToString(), entraIssuer);
     });
+// IOptions, not Monitor: the bearer handler builds these options once and caches them,
+// so a changed key would not be picked up anyway. Validation has already run at startup.
 services.AddOptions<JwtBearerOptions>("Local")
     .Configure<IOptions<JwtOptions>>((o, jwtOptions) =>
     {
@@ -79,5 +78,33 @@ options.AddPolicy("can-edit-collections", p => p.RequireAssertion(ctx => HasScop
         
     services.AddScoped<IAuthorizationHandler, QuoteOwnerHandler>();
     return services;
+    }
+
+    // Binds the "Jwt" section to JwtOptions and checks it when the app starts, so a bad config
+    // stops the app with a readable message instead of failing at the first login.
+    public static IServiceCollection AddJwtOptions(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddOptions<JwtOptions>()
+            .Bind(config.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()   // [Required] on Issuer, Audience, Key
+            .Validate(o => string.IsNullOrWhiteSpace(o.Key) || DecodedKeyLength(o.Key) is not null,
+                "Jwt:Key must be valid base64.")
+            .Validate(o => DecodedKeyLength(o.Key) is null or >= 32,
+                "Jwt:Key must decode to at least 32 bytes (256 bits), which HS256 requires.")
+            .Validate(o => o.AccessTokenLifetime >= TimeSpan.FromMinutes(1) && o.AccessTokenLifetime <= TimeSpan.FromHours(1),
+                "Jwt:AccessTokenLifetime must be between 00:01:00 (1 minute) and 01:00:00 (1 hour).")
+            .Validate(o => o.RefreshTokenLifetime > o.AccessTokenLifetime,
+                "Jwt:RefreshTokenLifetime must be longer than Jwt:AccessTokenLifetime.")
+            .ValidateOnStart();
+        return services;
+    }
+
+    // Byte length of the decoded key, or null if it is empty or not valid base64.
+    // (Empty is reported by [Required], so the base64 and length rules stay quiet about it.)
+    private static int? DecodedKeyLength(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return null;
+        try { return Convert.FromBase64String(key).Length; }
+        catch (FormatException) { return null; }
     }
 }
