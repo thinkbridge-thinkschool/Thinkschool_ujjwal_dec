@@ -2,13 +2,18 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
+    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20   # the first SQL Server image pull for the integration tests takes a few minutes
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: day-4
+
     steps:
       - uses: actions/checkout@v4
 
@@ -16,9 +21,39 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Unit tests
-        run: dotnet test day-3/Quotes.Tests.Unit
+      - name: Restore
+        run: dotnet restore Quotes.slnx
 
-      - name: Integration tests
-        # Testcontainers starts a real SQL Server 2022 container here (Docker is preinstalled on ubuntu-latest).
-        run: dotnet test day-3/Quotes.Tests.Integration
+      - name: Build
+        run: dotnet build Quotes.slnx --no-restore
+
+      - name: Test
+        run: dotnet test Quotes.slnx --no-build --logger "trx;LogFileName=test-results.trx" --collect:"XPlat Code Coverage"
+
+      - name: Merge coverage
+        if: always()
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"**/TestResults/**/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:"Cobertura;TextSummary"
+          cat coverage-report/Summary.txt
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: day-4/**/TestResults/*.trx
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: day-4/coverage-report
+
+      - name: Fail if coverage below 70%
+        run: |
+          rate=$(grep -o 'line-rate="[0-9.]*"' coverage-report/Cobertura.xml | head -1 | grep -o '[0-9.]*')
+          pct=$(awk "BEGIN { printf \"%.1f\", $rate * 100 }")
+          echo "Line coverage: $pct%"
+          awk "BEGIN { exit !($rate >= 0.70) }" || { echo "Coverage $pct% is below 70%"; exit 1; }
