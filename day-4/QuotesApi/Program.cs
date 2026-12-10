@@ -1,7 +1,10 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using Serilog.Context;
 using Serilog.Formatting.Compact;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 // Serilog replaces the default logger. Levels come from the "Serilog" section of appsettings.
@@ -13,12 +16,24 @@ builder.Services.AddSerilog((services, lc) => lc
     .WriteTo.Console(new RenderedCompactJsonFormatter()));
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// Tracing: one trace per request, with nested spans for EF queries, outgoing HTTP calls
+// and our own "QuotesApi" spans. Exported over OTLP (default: localhost:4317) to a viewer.
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r => r.AddService("QuotesApi"))
+    .WithTracing(t => t
+        .AddSource(Telemetry.SourceName)
+        .AddAspNetCoreInstrumentation()
+        .AddEntityFrameworkCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
+
 var app = builder.Build();
 
 // Puts this request's TraceId on every log line written while handling it.
+// Uses the OpenTelemetry trace id, so a log line can be looked up as a trace in the dashboard.
 app.Use(async (ctx, next) =>
 {
-    using (LogContext.PushProperty("TraceId", ctx.TraceIdentifier))
+    using (LogContext.PushProperty("TraceId", Activity.Current?.TraceId.ToString() ?? ctx.TraceIdentifier))
         await next();
 });
 
