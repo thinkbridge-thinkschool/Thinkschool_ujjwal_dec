@@ -41,6 +41,9 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
         // Test signing key and a seeded test user, same as every other test.
         builder.UseTestAuth();
+                // Tests never talk to Azure: no Key Vault, no App Insights (overrides my user-secrets).
+        builder.UseSetting("KeyVault:Uri", "");
+        builder.UseSetting("ApplicationInsights:ConnectionString", "");
 
         builder.ConfigureTestServices(services =>
         {
