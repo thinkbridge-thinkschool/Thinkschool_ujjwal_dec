@@ -12,12 +12,20 @@ public static class AuthTestHelper
     public const string Email = "test@test.com";
     public const string Password = "Test@1234";
     private static readonly string Key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        // Fake Entra tenant for tests. Real Entra is never called: the factory gives the Entra scheme this key instead.
+    public const string EntraTenantId = "test-tenant";
+    public const string EntraClientId = "test-client-id";
+    public const string EntraIssuer = $"https://login.microsoftonline.com/{EntraTenantId}/v2.0";
+    public static readonly SymmetricSecurityKey EntraSigningKey = new(RandomNumberGenerator.GetBytes(32));
 
     // Gives the test app its own signing key and a seeded test user (no user-secrets needed).
+        // Gives the test app its own signing key, a seeded test user and a fake Entra tenant (no user-secrets needed).
     public static IWebHostBuilder UseTestAuth(this IWebHostBuilder b) => b
         .UseSetting("Jwt:Key", Key)
         .UseSetting("SeedUser:Email", Email)
-        .UseSetting("SeedUser:Password", Password);
+        .UseSetting("SeedUser:Password", Password)
+        .UseSetting("Entra:TenantId", EntraTenantId)
+        .UseSetting("Entra:ClientId", EntraClientId);
 
     // Logs in and sends the access token on every request from this client.
     public static async Task<HttpClient> LoginAsync(this HttpClient client)
@@ -60,6 +68,25 @@ public static class AuthTestHelper
             Expires = expires,
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(Convert.FromBase64String(Key)), SecurityAlgorithms.HmacSha256)
+        });
+    }
+
+        // A token shaped like Entra's: Entra issuer, the app's client id as audience, scopes in "scp".
+    public static string CreateEntraToken(string sub, string audience, params string[] scopes)
+    {
+        var claims = new List<Claim> { new("sub", sub) };
+        if (scopes.Length > 0) claims.Add(new Claim("scp", string.Join(' ', scopes)));
+
+        var now = DateTime.UtcNow;
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = EntraIssuer,
+            Audience = audience,
+            Subject = new ClaimsIdentity(claims),
+            IssuedAt = now,
+            NotBefore = now,
+            Expires = now.AddMinutes(5),
+            SigningCredentials = new SigningCredentials(EntraSigningKey, SecurityAlgorithms.HmacSha256)
         });
     }
 }
