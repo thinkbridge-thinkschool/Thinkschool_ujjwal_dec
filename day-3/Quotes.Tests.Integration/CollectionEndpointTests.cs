@@ -4,12 +4,13 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-public class CollectionEndpointTests
+[Collection(SqlServerCollection.Name)]
+public class CollectionEndpointTests(SqlServerFixture sql)
 {
     [Fact]
     public async Task Post_ValidCollection_Returns201WithEmptyItems()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
 
         var response = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
@@ -23,7 +24,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task Post_NameTooShort_Returns400ProblemNamingName()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
 
         var response = await client.PostAsJsonAsync("/api/collections", new { name = "ab", ownerId = "owner-1" });
@@ -37,7 +38,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task GetById_ExistingCollection_Returns200()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var created = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
@@ -51,7 +52,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task GetById_UnknownId_Returns404()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.GetAsync("/api/collections/999");
@@ -62,7 +63,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task AddItem_ExistingQuote_Returns200AndStoresFakeClockTime()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
@@ -81,7 +82,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task AddItem_SameQuoteTwice_Returns400ProblemNamingQuoteId()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
@@ -101,7 +102,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task AddItem_UnknownQuote_Returns400ProblemNamingQuoteId()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
@@ -116,7 +117,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task AddItem_UnknownCollection_Returns404()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
 
         var response = await client.PostAsJsonAsync("/api/collections/999/items", new { quoteId = 1 });
@@ -127,7 +128,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task RemoveItem_ItemInCollection_Returns204AndItemIsGone()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
@@ -145,7 +146,7 @@ public class CollectionEndpointTests
     [Fact]
     public async Task RemoveItem_QuoteNotInCollection_Returns404()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();

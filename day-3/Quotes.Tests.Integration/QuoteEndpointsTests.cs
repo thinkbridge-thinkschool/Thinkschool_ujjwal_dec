@@ -4,12 +4,13 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-public class QuoteEndpointsTests
+[Collection(SqlServerCollection.Name)]
+public class QuoteEndpointsTests(SqlServerFixture sql)
 {
     [Fact]
     public async Task GetList_EmptyDatabase_ReturnsEmptyArray()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.GetAsync("/api/quotes");
@@ -21,7 +22,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task GetList_TwoQuotesPageSizeOne_ReturnsFirstQuoteOnly()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var writer = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
         await writer.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "First" });
         await writer.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Second" });
@@ -37,7 +38,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task GetList_PageZero_Returns400ProblemNamingPage()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.GetAsync("/api/quotes?page=0");
@@ -51,7 +52,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task GetById_ExistingQuote_Returns200WithQuote()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var writer = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
         var created = await writer.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
@@ -68,7 +69,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task GetById_UnknownId_Returns404()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateAnonymousClient();
 
         var response = await client.GetAsync("/api/quotes/999");
@@ -79,7 +80,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task Post_ValidQuote_Returns201WithLocationAndOwner()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
 
         var response = await client.PostAsJsonAsync("/api/quotes", new { author = "  Ada  ", text = "Hello" });
@@ -94,7 +95,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task Post_BlankText_Returns400ProblemNamingText()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
 
         var response = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "   " });
@@ -108,7 +109,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task Delete_OwnQuote_Returns204AndGetReturns404()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
         var created = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
@@ -123,7 +124,7 @@ public class QuoteEndpointsTests
     [Fact]
     public async Task Delete_UnknownId_Returns404()
     {
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
 
         var response = await client.DeleteAsync("/api/quotes/999");

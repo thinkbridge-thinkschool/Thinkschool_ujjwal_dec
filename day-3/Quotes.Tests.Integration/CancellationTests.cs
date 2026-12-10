@@ -4,7 +4,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
-public class CancellationTests
+[Collection(SqlServerCollection.Name)]
+public class CancellationTests(SqlServerFixture sql)
 {
     // Records what happened inside the server during the request.
     private sealed class Probe
@@ -45,7 +46,7 @@ public class CancellationTests
     {
         // Arrange: the real app (from the factory) with the collection repository wrapped in a slow one.
         var probe = new Probe();
-        await using var factory = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = await factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
         {
             s.AddScoped<CollectionRepository>();
