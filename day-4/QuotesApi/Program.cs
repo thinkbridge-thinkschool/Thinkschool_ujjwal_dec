@@ -1,9 +1,29 @@
 using Microsoft.EntityFrameworkCore;
+using Serilog;
+using Serilog.Context;
+using Serilog.Formatting.Compact;
 
 var builder = WebApplication.CreateBuilder(args);
+// Serilog replaces the default logger. Levels come from the "Serilog" section of appsettings.
+// Output is JSON, so every {Placeholder} becomes a searchable field.
+builder.Services.AddSerilog((services, lc) => lc
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .WriteTo.Console(new RenderedCompactJsonFormatter()));
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+// Puts this request's TraceId on every log line written while handling it.
+app.Use(async (ctx, next) =>
+{
+    using (LogContext.PushProperty("TraceId", ctx.TraceIdentifier))
+        await next();
+});
+
+// One summary line per request: method, path, status code, time taken.
+app.UseSerilogRequestLogging();
 
 app.UseExceptionHandler();   // unhandled exceptions become ProblemDetails (500)
 app.UseStatusCodePages();  
