@@ -44,25 +44,7 @@ services.AddAuthentication("LocalOrEntra")
     .AddPolicyScheme("LocalOrEntra", "Local or Entra", o =>
     {
         o.ForwardDefaultSelector = ctx =>
-        {
-            var header = ctx.Request.Headers.Authorization.ToString();
-            if (header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-            {
-                var raw = header["Bearer ".Length..].Trim();
-                var handler = new JsonWebTokenHandler();
-                // Reading the issuer only picks the checker; the chosen scheme still fully validates the token.
-                try
-                {
-                    if (handler.CanReadToken(raw) && handler.ReadJsonWebToken(raw).Issuer == entraIssuer)
-                        return "Entra";
-                }
-                catch (ArgumentException)
-                {
-                    // Unreadable token: let the Local scheme reject it with a normal 401, not a 500.
-                }
-            }
-            return "Local";
-        };
+            AuthSchemeSelector.Select(ctx.Request.Headers.Authorization.ToString(), entraIssuer);
     });
 services.AddOptions<JwtBearerOptions>("Local")
     .Configure<IOptions<JwtOptions>>((o, jwtOptions) =>
@@ -73,7 +55,7 @@ services.AddOptions<JwtBearerOptions>("Local")
         {
             ValidIssuer = jwt.Issuer,
             ValidAudience = jwt.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(jwt.Key)),
+            IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(jwt.Key)), 
             ClockSkew = TimeSpan.Zero   // expired means expired, no 5-minute grace
         };
     });

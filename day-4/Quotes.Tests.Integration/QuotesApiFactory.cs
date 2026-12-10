@@ -6,9 +6,12 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 // Runs the real QuotesApi in memory: real middleware, auth, policies, EF and endpoints, against real SQL Server.
-// Only three things differ from production: the database, the clock and the JWT signing key.
+
 // Create one per test (with `await using`), so every test gets its own app and an empty database.
 public sealed class QuotesApiFactory : WebApplicationFactory<Program>
 {
@@ -43,6 +46,14 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
+                        // The Entra scheme normally downloads Microsoft's signing keys from the internet.
+            // In tests it gets a fixed "downloaded" config instead: the fake issuer and our test key.
+            services.PostConfigure<JwtBearerOptions>("Entra", o =>
+            {
+                var config = new OpenIdConnectConfiguration { Issuer = AuthTestHelper.EntraIssuer };
+                config.SigningKeys.Add(AuthTestHelper.EntraSigningKey);
+                o.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(config);
+            });
         });
     }
 
