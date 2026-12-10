@@ -27,8 +27,16 @@ public static class AuthEndpoints
             var email = req.Email.Trim().ToLowerInvariant();
             var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email, ct);
 
+            // BCrypt is deliberately slow and invisible to automatic tracing, so it gets its own span.
+            bool passwordOk;
+            using (var activity = Telemetry.Source.StartActivity("verify-password"))
+            {
+                activity?.SetTag("user.id", user?.Id);
+                passwordOk = user is not null && user.VerifyPassword(req.Password);
+                activity?.SetTag("auth.success", passwordOk);
+            }
             // Same 401 for unknown email and wrong password, so callers can't tell which one it was.
-            if (user is null || !user.VerifyPassword(req.Password))
+            if (user is null || !passwordOk)
             {
                 loggers.CreateLogger("Auth").LogWarning("Failed login for {Email}", email);
                 return Results.Unauthorized();
