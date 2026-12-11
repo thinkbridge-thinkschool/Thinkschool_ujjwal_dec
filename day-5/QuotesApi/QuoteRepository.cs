@@ -26,4 +26,8 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Updated quote {QuoteId} (deleted: {IsDeleted})", quote.Id, quote.IsDeleted);
     }
+
+        // One query for many ids: WHERE Id IN (...), instead of one query per id.
+    public Task<List<Quote>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct) =>
+        db.Quotes.Where(q => ids.Contains(q.Id)).ToListAsync(ct);
 }

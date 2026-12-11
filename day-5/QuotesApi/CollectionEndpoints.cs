@@ -17,20 +17,18 @@ public static class CollectionEndpoints
         group.MapGet("/{id:int}", async (int id, ICollectionRepository repo, CancellationToken ct) =>
             await repo.GetByIdAsync(id, ct) is { } c ? Results.Ok(CollectionResponse.From(c)) : Results.NotFound());
 
-        // GET /api/collections/{id}/quotes: the full quotes inside a collection.
-        // SLOW ON PURPOSE (Day 5 Task 1): one query for the collection, then one more query
-        // PER quote, so a collection of N quotes costs N+1 database round trips.
+                // GET /api/collections/{id}/quotes: the full quotes inside a collection.
+        // Two queries in total, however big the collection: one for the collection, one for all its quotes.
         group.MapGet("/{id:int}/quotes", async (int id, ICollectionRepository repo,
             IQuoteRepository quotes, CancellationToken ct) =>
         {
             if (await repo.GetByIdAsync(id, ct) is not { } collection) return Results.NotFound();
 
-            var result = new List<Quote>();
-            foreach (var item in collection.Items)
-            {
-                if (await quotes.GetByIdAsync(item.QuoteId, ct) is { } quote)   // one SQL query per item
-                    result.Add(quote);
-            }
+            var ids = collection.Items.Select(i => i.QuoteId).ToList();
+            var byId = (await quotes.GetByIdsAsync(ids, ct)).ToDictionary(q => q.Id);
+
+            // Keep the collection's order; skip quotes that were soft-deleted since they were added.
+            var result = ids.Where(byId.ContainsKey).Select(qid => byId[qid]).ToList();
             return Results.Ok(result);
         });
 

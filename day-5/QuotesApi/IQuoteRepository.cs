@@ -5,4 +5,5 @@ public interface IQuoteRepository
     Task<Quote?> GetByIdAsync(int id, CancellationToken ct);
     Task<Quote> AddAsync(Quote quote, CancellationToken ct);
     Task UpdateAsync(Quote quote, CancellationToken ct);
+    Task<List<Quote>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct);
 }
