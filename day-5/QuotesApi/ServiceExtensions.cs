@@ -19,30 +19,37 @@ public static class ServiceExtensions
         services.AddSingleton<IClock, SystemClock>();
 
         // JWT settings: Issuer/Audience/lifetimes from appsettings, Key from user-secrets. Validated at startup.
-services.AddJwtOptions(config);
-services.AddSingleton<TokenService>();
+        services.AddJwtOptions(config);
+        services.AddSingleton<TokenService>();
 
-// Two token types: our own JWTs ("Local") and Microsoft Entra JWTs ("Entra").
-// The policy scheme reads the token's issuer and forwards to the right one.
-var entraIssuer = $"https://login.microsoftonline.com/{config["Entra:TenantId"]}/v2.0";
+        // Two token types: our own JWTs ("Local") and Microsoft Entra JWTs ("Entra").
+        // The policy scheme reads the token's issuer and forwards to the right one.
+        var entraIssuer = $"https://login.microsoftonline.com/{config["Entra:TenantId"]}/v2.0";
 
-services.AddAuthentication("LocalOrEntra")
-    .AddJwtBearer("Local")
-    .AddJwtBearer("Entra", o =>
-    {
-        o.Authority = entraIssuer;   // downloads Entra's public signing keys (JWKS) automatically
-        o.MapInboundClaims = false; 
-        o.TokenValidationParameters = new TokenValidationParameters
+        services.AddAuthentication("LocalOrEntra")
+        .AddJwtBearer("Local")
+        .AddJwtBearer("Entra", o =>
         {
-            ValidAudience = config["Entra:ClientId"],
-            ClockSkew = TimeSpan.Zero
-        };
-    })
-    .AddPolicyScheme("LocalOrEntra", "Local or Entra", o =>
-    {
-        o.ForwardDefaultSelector = ctx =>
-            AuthSchemeSelector.Select(ctx.Request.Headers.Authorization.ToString(), entraIssuer);
-    });
+            o.Authority = entraIssuer;   // downloads Entra's public signing keys (JWKS) automatically
+            o.MapInboundClaims = false; 
+            o.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidAudience = config["Entra:ClientId"],
+                ClockSkew = TimeSpan.Zero
+            };
+        })
+        .AddPolicyScheme("LocalOrEntra", "Local or Entra", o =>
+        {
+            o.ForwardDefaultSelector = ctx =>
+                AuthSchemeSelector.Select(ctx.Request.Headers.Authorization.ToString(), entraIssuer);
+        });
+
+                // The Entra scheme downloads Microsoft's signing keys over HTTPS; send that call
+        // through the resilient client so a network blip doesn't fail every Entra login.
+        services.AddEntraMetadataClient();
+        services.AddOptions<JwtBearerOptions>("Entra")
+            .Configure<IHttpClientFactory>((o, factory) =>
+                o.Backchannel = factory.CreateClient(HttpResilience.EntraMetadataClient));
 // IOptions, not Monitor: the bearer handler builds these options once and caches them,
 // so a changed key would not be picked up anyway. Validation has already run at startup.
 services.AddOptions<JwtBearerOptions>("Local")
