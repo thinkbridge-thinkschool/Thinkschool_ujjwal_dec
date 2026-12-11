@@ -5,6 +5,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>2a39f4db-c439-4415-8cbd-c95e874c04ea</UserSecretsId>
+        <!-- Container image built by `dotnet publish /t:PublishContainer`: no Dockerfile needed. -->
+    <ContainerRepository>quotes-api</ContainerRepository>
+    <ContainerImageTag>0.1.0</ContainerImageTag>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra</ContainerBaseImage>
   </PropertyGroup>
 
   <ItemGroup>
