@@ -8,6 +8,8 @@ using OpenTelemetry.Trace;
 using Azure.Identity;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 // Secrets come from Azure Key Vault when a vault is configured (my Mac: user-secrets; Azure: app settings).
 // Tests and CI set no vault, so they never call Azure. DefaultAzureCredential uses `az login` locally
@@ -41,6 +43,9 @@ var otel = builder.Services.AddOpenTelemetry()
 // The value comes from the Key Vault secret "ApplicationInsights--ConnectionString", never from code.
 if (builder.Configuration["ApplicationInsights:ConnectionString"] is { Length: > 0 } appInsights)
     otel.UseAzureMonitor(o => o.ConnectionString = appInsights);
+
+// Health check: lets Docker, Azure and load balancers ask "is the app alive?"
+builder.Services.AddHealthChecks();
 var app = builder.Build();
 
 // Puts this request's TraceId on every log line written while handling it.
@@ -87,4 +92,5 @@ using (var scope = app.Services.CreateScope())
 app.MapQuoteEndpoints();
 app.MapAuthEndpoints();
 app.MapCollectionEndpoints();
+app.MapHealthChecks("/health");
 app.Run();
