@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: day-4
+        working-directory: day-5
 
     steps:
       - uses: actions/checkout@v4
@@ -42,14 +42,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: day-4/**/TestResults/*.trx
+          path: day-5/**/TestResults/*.trx
 
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: day-4/coverage-report
+          path: day-5/coverage-report
 
       - name: Fail if coverage below 70%
         run: |
