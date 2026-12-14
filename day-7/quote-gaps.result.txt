@@ -1,0 +1,26 @@
+AuthorRank Author QuoteNo RunningCount DaysSincePrev DaysToNext CreatedOn Quote
+---------- ------ ------- ------------ ------------- ---------- --------- -----
+1 Mark Twain 1 1 NULL 20 2026-11-14 The secret of getting ahead is getting s
+1 Mark Twain 2 2 20 8 2026-12-04 Kindness is the language the deaf can he
+1 Mark Twain 3 3 8 NULL 2026-12-12 Courage is resistance to fear, not absen
+1 Maya Angelou 1 1 NULL 8 2026-11-24 Nothing will work unless you do.
+1 Maya Angelou 2 2 8 11 2026-12-02 We may encounter many defeats but we mus
+1 Maya Angelou 3 3 11 NULL 2026-12-13 Try to be a rainbow in someone's cloud.
+3 Albert Einstein 1 1 NULL 20 2026-11-19 Life is like riding a bicycle.
+3 Albert Einstein 2 2 20 NULL 2026-12-09 Imagination is more important than knowl
+3 Confucius 1 1 NULL 12 2026-11-29 It does not matter how slowly you go as 
+3 Confucius 2 2 12 NULL 2026-12-11 Real knowledge is to know the extent of 
+5 Ada Lovelace 1 1 NULL NULL 2026-12-10 Structured logs are searchable.
+5 Grace Hopper 1 1 NULL NULL 2026-12-10 Traces show where time goes.
+5 Tester 1 1 1 NULL NULL 2026-12-10 App Insights quote 1
+5 Tester 10 1 1 NULL NULL 2026-12-10 App Insights quote 10
+5 Tester 2 1 1 NULL NULL 2026-12-10 App Insights quote 2
+5 Tester 3 1 1 NULL NULL 2026-12-10 App Insights quote 3
+5 Tester 4 1 1 NULL NULL 2026-12-10 App Insights quote 4
+5 Tester 5 1 1 NULL NULL 2026-12-10 App Insights quote 5
+5 Tester 6 1 1 NULL NULL 2026-12-10 App Insights quote 6
+5 Tester 7 1 1 NULL NULL 2026-12-10 App Insights quote 7
+5 Tester 8 1 1 NULL NULL 2026-12-10 App Insights quote 8
+5 Tester 9 1 1 NULL NULL 2026-12-10 App Insights quote 9
+
+(22 rows affected)
