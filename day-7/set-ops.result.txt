@@ -1,0 +1,43 @@
+--- Q1: authors with quotes but no tags (EXCEPT) ---
+Author
+------
+Tester 1
+Tester 10
+Tester 2
+Tester 3
+Tester 4
+Tester 5
+Tester 6
+Tester 7
+Tester 8
+Tester 9
+
+(10 rows affected)
+--- Q2: authors in both the classic and modern sets (INTERSECT) ---
+Author
+------
+Albert Einstein
+Maya Angelou
+
+(2 rows affected)
+--- Q3: combined distinct tag list across theme and topic (UNION) ---
+Name
+----
+courage
+learning
+motivation
+tech
+wisdom
+
+(5 rows affected)
+--- Q3 check: same with UNION ALL keeps the duplicate ---
+Name
+----
+courage
+learning
+learning
+motivation
+tech
+wisdom
+
+(6 rows affected)
