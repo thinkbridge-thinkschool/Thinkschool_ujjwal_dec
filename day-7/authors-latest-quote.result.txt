@@ -1,0 +1,14 @@
+Author QuoteCount LatestQuote LatestAt
+------ ---------- ----------- --------
+Maya Angelou 3 Try to be a rainbow in someone's cloud. 2026-12-13 04:08:00.8473820
+Mark Twain 3 Courage is resistance to fear, not absence of fear. 2026-12-12 04:08:00.8473820
+Confucius 2 Real knowledge is to know the extent of one's ignorance. 2026-12-11 04:08:00.8473820
+Albert Einstein 2 Imagination is more important than knowledge. 2026-12-09 04:08:00.8473820
+Tester 10 1 App Insights quote 10 2026-12-10 13:03:57.5145670
+Tester 9 1 App Insights quote 9 2026-12-10 13:03:57.4997440
+Tester 8 1 App Insights quote 8 2026-12-10 13:03:57.4859600
+Tester 7 1 App Insights quote 7 2026-12-10 13:03:57.4711640
+Tester 6 1 App Insights quote 6 2026-12-10 13:03:57.4481920
+Tester 5 1 App Insights quote 5 2026-12-10 13:03:57.4326680
+
+(10 rows affected)
