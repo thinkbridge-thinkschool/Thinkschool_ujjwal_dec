@@ -1,0 +1,32 @@
+--- INSERT 10,000 rows ---
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time: 
+   CPU time = 42 ms, elapsed time = 42 ms.
+
+ SQL Server Execution Times:
+   CPU time = 237 ms,  elapsed time = 245 ms.
+RowsAfterCleanup
+----------------
+100000
+--- INSERT 10,000 rows ---
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+
+ SQL Server Execution Times:
+   CPU time = 320 ms,  elapsed time = 327 ms.
+RowsAfterCleanup
+----------------
+100000
+--- INSERT 10,000 rows ---
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+
+ SQL Server Execution Times:
+   CPU time = 322 ms,  elapsed time = 331 ms.
+RowsAfterCleanup
+----------------
+100000
