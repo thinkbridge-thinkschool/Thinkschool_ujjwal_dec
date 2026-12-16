@@ -9,8 +9,8 @@ CREATE TABLE practice.Accounts (
 
 INSERT INTO practice.Accounts (Id, Owner, Balance) VALUES
 (1, 'Ujjwal', 1000),
-(2, 'Siddharth',     500),
-(3, 'Saurabh',   300);
+(2, 'Ada',     500),
+(3, 'Grace',   300);
 
 SELECT * FROM practice.Accounts;
 
