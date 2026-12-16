@@ -1,0 +1,7 @@
+A 07:21:36.807  locked account 1, waiting 3 s
+B 07:21:36.815  locked account 2, waiting 3 s
+B 07:21:39.828  now updating account 1
+A 07:21:39.828  now updating account 2
+Msg 1205, Level 13, State 51, Server 9f2f4e95631a, Line 1
+Transaction (Process ID 93) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+B 07:21:42.468  COMMIT
