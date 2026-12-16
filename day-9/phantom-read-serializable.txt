@@ -1,0 +1,11 @@
+B 06:00:03.048  [SERIALIZABLE] BEGIN TRAN; first count of Balance > 100
+FirstCount
+----------
+3
+A 06:00:04.049  INSERT new account (Id 4, balance 800) starting
+B 06:00:07.061  second count, same query, same transaction
+SecondCount
+-----------
+3
+B 06:00:07.061  COMMIT
+A 06:00:07.069  INSERT committed

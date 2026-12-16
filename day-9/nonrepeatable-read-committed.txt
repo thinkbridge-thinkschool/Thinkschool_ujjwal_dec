@@ -1,0 +1,11 @@
+B 05:46:23.757  [READ COMMITTED] BEGIN TRAN; first read
+FirstRead
+---------
+1000
+A 05:46:24.749  UPDATE Ujjwal balance to 500 (auto-commit) starting
+A 05:46:24.767  UPDATE committed
+B 05:46:27.787  second read, same row, same transaction
+SecondRead
+----------
+500
+B 05:46:27.792  COMMIT

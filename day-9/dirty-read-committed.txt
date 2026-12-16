@@ -1,0 +1,7 @@
+A 05:27:01.630  BEGIN TRAN; UPDATE Ujjwal balance to 0 (not committed)
+B 05:27:02.637  [READ COMMITTED] reading Ujjwal balance
+UjjwalBalance
+-------------
+1000
+B 05:27:02.655  read finished
+A 05:27:06.657  ROLLBACK (balance back to 1000)
