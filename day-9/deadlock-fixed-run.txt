@@ -1,0 +1,12 @@
+A 07:38:16.677  locked account 1, waiting 3 s
+B 07:38:16.682  updating account 1 first (same order as A)
+A 07:38:19.694  now updating account 2
+A 07:38:19.699  COMMIT
+B 07:38:19.703  locked account 1, waiting 3 s
+B 07:38:22.713  COMMIT
+Id Owner Balance
+-- ----- -------
+1 Ujjwal 950
+2 Ada 550
+
+(2 rows affected)
