@@ -1,0 +1,11 @@
+B 05:59:49.046  [REPEATABLE READ] BEGIN TRAN; first count of Balance > 100
+FirstCount
+----------
+3
+A 05:59:50.030  INSERT new account (Id 4, balance 800) starting
+A 05:59:50.052  INSERT committed
+B 05:59:53.074  second count, same query, same transaction
+SecondCount
+-----------
+4
+B 05:59:53.074  COMMIT
