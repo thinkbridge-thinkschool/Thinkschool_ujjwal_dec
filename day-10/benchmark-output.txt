@@ -1,0 +1,242 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 2 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+Unable to find .sln or .csproj file. Will use current directory /Users/ujjwalsrivastava/thinkschool/day-10 to search for project file. If you don't use .sln file on purpose it should not be a problem.
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/" /p:OutDir="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/bin/Release/net10.0/" /p:OutputPath="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/bin/Release/net10.0/" /p:PublishDir="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/publish/" in /Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1
+// command took 1.16 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/" /p:OutDir="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/bin/Release/net10.0/" /p:OutputPath="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/bin/Release/net10.0/" /p:PublishDir="/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/publish/" --output "/Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/bin/Release/net10.0/" in /Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1
+// command took 4.44 sec and exited with 0
+// ***** Done, took 00:00:05 (5.67 sec)   *****
+// Found 2 benchmarks:
+//   TrackingBenchmarks.Tracked: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+//   TrackingBenchmarks.NoTracking: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+
+// **************************
+// Benchmark: TrackingBenchmarks.Tracked: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet TrackingDemo-Job-YFEFPZ-1.dll --anonymousPipes 123 124 --benchmarkName TrackingBenchmarks.Tracked --job "IterationCount=10, WarmupCount=3" --benchmarkId 0 in /Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.15 (10.0.15, 10.0.1526.53008), Arm64 RyuJIT armv8.0-a
+// GC=Concurrent Workstation
+// HardwareIntrinsics=ArmBase+AdvSimd,AES,CRC32,DP,RDM,SHA1,SHA256 VectorSize=128
+// Job: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 106625.00 ns, 106.6250 us/op
+WorkloadJitting  1: 1 op, 787578208.00 ns, 787.5782 ms/op
+
+OverheadJitting  2: 1 op, 584.00 ns, 584.0000 ns/op
+WorkloadJitting  2: 1 op, 101628375.00 ns, 101.6284 ms/op
+
+WorkloadPilot    1: 2 op, 123794458.00 ns, 61.8972 ms/op
+WorkloadPilot    2: 3 op, 166739666.00 ns, 55.5799 ms/op
+WorkloadPilot    3: 4 op, 227520958.00 ns, 56.8802 ms/op
+WorkloadPilot    4: 5 op, 448471334.00 ns, 89.6943 ms/op
+WorkloadPilot    5: 6 op, 355110125.00 ns, 59.1850 ms/op
+WorkloadPilot    6: 7 op, 204217042.00 ns, 29.1739 ms/op
+WorkloadPilot    7: 8 op, 203642666.00 ns, 25.4553 ms/op
+WorkloadPilot    8: 9 op, 247802500.00 ns, 27.5336 ms/op
+WorkloadPilot    9: 10 op, 253611792.00 ns, 25.3612 ms/op
+WorkloadPilot   10: 11 op, 294706250.00 ns, 26.7915 ms/op
+WorkloadPilot   11: 12 op, 303261125.00 ns, 25.2718 ms/op
+WorkloadPilot   12: 13 op, 350095167.00 ns, 26.9304 ms/op
+WorkloadPilot   13: 14 op, 391159959.00 ns, 27.9400 ms/op
+WorkloadPilot   14: 15 op, 428959625.00 ns, 28.5973 ms/op
+WorkloadPilot   15: 16 op, 512431000.00 ns, 32.0269 ms/op
+
+WorkloadWarmup   1: 16 op, 668213333.00 ns, 41.7633 ms/op
+WorkloadWarmup   2: 16 op, 532886458.00 ns, 33.3054 ms/op
+WorkloadWarmup   3: 16 op, 550553250.00 ns, 34.4096 ms/op
+
+// BeforeActualRun
+WorkloadActual   1: 16 op, 510966584.00 ns, 31.9354 ms/op
+WorkloadActual   2: 16 op, 461057542.00 ns, 28.8161 ms/op
+WorkloadActual   3: 16 op, 513115958.00 ns, 32.0697 ms/op
+WorkloadActual   4: 16 op, 421851458.00 ns, 26.3657 ms/op
+WorkloadActual   5: 16 op, 454445542.00 ns, 28.4028 ms/op
+WorkloadActual   6: 16 op, 467092792.00 ns, 29.1933 ms/op
+WorkloadActual   7: 16 op, 420214250.00 ns, 26.2634 ms/op
+WorkloadActual   8: 16 op, 441028167.00 ns, 27.5643 ms/op
+WorkloadActual   9: 16 op, 454463167.00 ns, 28.4039 ms/op
+WorkloadActual  10: 16 op, 371582625.00 ns, 23.2239 ms/op
+
+// AfterActualRun
+WorkloadResult   1: 16 op, 510966584.00 ns, 31.9354 ms/op
+WorkloadResult   2: 16 op, 461057542.00 ns, 28.8161 ms/op
+WorkloadResult   3: 16 op, 513115958.00 ns, 32.0697 ms/op
+WorkloadResult   4: 16 op, 421851458.00 ns, 26.3657 ms/op
+WorkloadResult   5: 16 op, 454445542.00 ns, 28.4028 ms/op
+WorkloadResult   6: 16 op, 467092792.00 ns, 29.1933 ms/op
+WorkloadResult   7: 16 op, 420214250.00 ns, 26.2634 ms/op
+WorkloadResult   8: 16 op, 441028167.00 ns, 27.5643 ms/op
+WorkloadResult   9: 16 op, 454463167.00 ns, 28.4039 ms/op
+WorkloadResult  10: 16 op, 371582625.00 ns, 23.2239 ms/op
+// GC:  30 14 6 184331224 16
+// Threading:  1088 3 16
+
+// AfterAll
+// Benchmark Process 12923 has exited with code 0.
+
+Mean = 28.224 ms, StdErr = 0.834 ms (2.96%), N = 10, StdDev = 2.638 ms
+Min = 23.224 ms, Q1 = 26.665 ms, Median = 28.403 ms, Q3 = 29.099 ms, Max = 32.070 ms
+IQR = 2.434 ms, LowerFence = 23.015 ms, UpperFence = 32.749 ms
+ConfidenceInterval = [24.235 ms; 32.213 ms] (CI 99.9%), Margin = 3.989 ms (14.13% of Mean)
+Skewness = -0.16, Kurtosis = 2.19, MValue = 2.29
+
+// ** Remained 1 (50.0%) benchmark(s) to run. Estimated finish 2026-12-17 11:23 (0h 0m from now) **
+// **************************
+// Benchmark: TrackingBenchmarks.NoTracking: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet TrackingDemo-Job-YFEFPZ-1.dll --anonymousPipes 123 124 --benchmarkName TrackingBenchmarks.NoTracking --job "IterationCount=10, WarmupCount=3" --benchmarkId 1 in /Users/ujjwalsrivastava/thinkschool/day-10/TrackingDemo/bin/Release/net10.0/TrackingDemo-Job-YFEFPZ-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.15 (10.0.15, 10.0.1526.53008), Arm64 RyuJIT armv8.0-a
+// GC=Concurrent Workstation
+// HardwareIntrinsics=ArmBase+AdvSimd,AES,CRC32,DP,RDM,SHA1,SHA256 VectorSize=128
+// Job: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 96333.00 ns, 96.3330 us/op
+WorkloadJitting  1: 1 op, 523153958.00 ns, 523.1540 ms/op
+
+OverheadJitting  2: 1 op, 125.00 ns, 125.0000 ns/op
+WorkloadJitting  2: 1 op, 51792500.00 ns, 51.7925 ms/op
+
+WorkloadPilot    1: 2 op, 47419708.00 ns, 23.7099 ms/op
+WorkloadPilot    2: 3 op, 66982000.00 ns, 22.3273 ms/op
+WorkloadPilot    3: 4 op, 106178208.00 ns, 26.5446 ms/op
+WorkloadPilot    4: 5 op, 108182167.00 ns, 21.6364 ms/op
+WorkloadPilot    5: 6 op, 215451875.00 ns, 35.9086 ms/op
+WorkloadPilot    6: 7 op, 188124209.00 ns, 26.8749 ms/op
+WorkloadPilot    7: 8 op, 138447167.00 ns, 17.3059 ms/op
+WorkloadPilot    8: 9 op, 151865875.00 ns, 16.8740 ms/op
+WorkloadPilot    9: 10 op, 170508250.00 ns, 17.0508 ms/op
+WorkloadPilot   10: 11 op, 211228292.00 ns, 19.2026 ms/op
+WorkloadPilot   11: 12 op, 218059000.00 ns, 18.1716 ms/op
+WorkloadPilot   12: 13 op, 254577208.00 ns, 19.5829 ms/op
+WorkloadPilot   13: 14 op, 260757625.00 ns, 18.6255 ms/op
+WorkloadPilot   14: 15 op, 268346750.00 ns, 17.8898 ms/op
+WorkloadPilot   15: 16 op, 299452291.00 ns, 18.7158 ms/op
+WorkloadPilot   16: 32 op, 623636708.00 ns, 19.4886 ms/op
+
+WorkloadWarmup   1: 32 op, 588838458.00 ns, 18.4012 ms/op
+WorkloadWarmup   2: 32 op, 563892250.00 ns, 17.6216 ms/op
+WorkloadWarmup   3: 32 op, 513907458.00 ns, 16.0596 ms/op
+
+// BeforeActualRun
+WorkloadActual   1: 32 op, 511924416.00 ns, 15.9976 ms/op
+WorkloadActual   2: 32 op, 499880834.00 ns, 15.6213 ms/op
+WorkloadActual   3: 32 op, 517001834.00 ns, 16.1563 ms/op
+WorkloadActual   4: 32 op, 552433875.00 ns, 17.2636 ms/op
+WorkloadActual   5: 32 op, 536223959.00 ns, 16.7570 ms/op
+WorkloadActual   6: 32 op, 773615667.00 ns, 24.1755 ms/op
+WorkloadActual   7: 32 op, 655612125.00 ns, 20.4879 ms/op
+WorkloadActual   8: 32 op, 507087709.00 ns, 15.8465 ms/op
+WorkloadActual   9: 32 op, 541910292.00 ns, 16.9347 ms/op
+WorkloadActual  10: 32 op, 533145292.00 ns, 16.6608 ms/op
+
+// AfterActualRun
+WorkloadResult   1: 32 op, 511924416.00 ns, 15.9976 ms/op
+WorkloadResult   2: 32 op, 499880834.00 ns, 15.6213 ms/op
+WorkloadResult   3: 32 op, 517001834.00 ns, 16.1563 ms/op
+WorkloadResult   4: 32 op, 552433875.00 ns, 17.2636 ms/op
+WorkloadResult   5: 32 op, 536223959.00 ns, 16.7570 ms/op
+WorkloadResult   6: 32 op, 507087709.00 ns, 15.8465 ms/op
+WorkloadResult   7: 32 op, 541910292.00 ns, 16.9347 ms/op
+WorkloadResult   8: 32 op, 533145292.00 ns, 16.6608 ms/op
+// GC:  33 15 6 188134936 32
+// Threading:  1722 22 32
+
+// AfterAll
+// Benchmark Process 13011 has exited with code 0.
+
+Mean = 16.405 ms, StdErr = 0.205 ms (1.25%), N = 8, StdDev = 0.581 ms
+Min = 15.621 ms, Q1 = 15.960 ms, Median = 16.409 ms, Q3 = 16.801 ms, Max = 17.264 ms
+IQR = 0.842 ms, LowerFence = 14.697 ms, UpperFence = 18.064 ms
+ConfidenceInterval = [15.294 ms; 17.515 ms] (CI 99.9%), Margin = 1.110 ms (6.77% of Mean)
+Skewness = 0.07, Kurtosis = 1.26, MValue = 2
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-12-17 11:23 (0h 0m from now) **
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts/results/TrackingBenchmarks-report.csv
+  BenchmarkDotNet.Artifacts/results/TrackingBenchmarks-report-github.md
+  BenchmarkDotNet.Artifacts/results/TrackingBenchmarks-report.html
+
+// * Detailed results *
+TrackingBenchmarks.Tracked: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+Runtime = .NET 10.0.15 (10.0.15, 10.0.1526.53008), Arm64 RyuJIT armv8.0-a; GC = Concurrent Workstation
+Mean = 28.224 ms, StdErr = 0.834 ms (2.96%), N = 10, StdDev = 2.638 ms
+Min = 23.224 ms, Q1 = 26.665 ms, Median = 28.403 ms, Q3 = 29.099 ms, Max = 32.070 ms
+IQR = 2.434 ms, LowerFence = 23.015 ms, UpperFence = 32.749 ms
+ConfidenceInterval = [24.235 ms; 32.213 ms] (CI 99.9%), Margin = 3.989 ms (14.13% of Mean)
+Skewness = -0.16, Kurtosis = 2.19, MValue = 2.29
+-------------------- Histogram --------------------
+[21.617 ms ; 24.831 ms) | @
+[24.831 ms ; 26.121 ms) | 
+[26.121 ms ; 30.395 ms) | @@@@@@@
+[30.395 ms ; 33.677 ms) | @@
+---------------------------------------------------
+
+TrackingBenchmarks.NoTracking: Job-YFEFPZ(IterationCount=10, WarmupCount=3)
+Runtime = .NET 10.0.15 (10.0.15, 10.0.1526.53008), Arm64 RyuJIT armv8.0-a; GC = Concurrent Workstation
+Mean = 16.405 ms, StdErr = 0.205 ms (1.25%), N = 8, StdDev = 0.581 ms
+Min = 15.621 ms, Q1 = 15.960 ms, Median = 16.409 ms, Q3 = 16.801 ms, Max = 17.264 ms
+IQR = 0.842 ms, LowerFence = 14.697 ms, UpperFence = 18.064 ms
+ConfidenceInterval = [15.294 ms; 17.515 ms] (CI 99.9%), Margin = 1.110 ms (6.77% of Mean)
+Skewness = 0.07, Kurtosis = 1.26, MValue = 2
+-------------------- Histogram --------------------
+[15.508 ms ; 16.270 ms) | @@@@
+[16.270 ms ; 17.343 ms) | @@@@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, macOS Sonoma 14.5 (23F79) [Darwin 23.5.0]
+Apple M1, 1 CPU, 8 logical and 8 physical cores
+.NET SDK 10.0.404
+  [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), Arm64 RyuJIT armv8.0-a
+  Job-YFEFPZ : .NET 10.0.15 (10.0.15, 10.0.1526.53008), Arm64 RyuJIT armv8.0-a
+
+IterationCount=10  WarmupCount=3  
+
+| Method     | Mean     | Error    | StdDev   | Ratio | RatioSD | Gen0      | Gen1     | Gen2     | Allocated | Alloc Ratio |
+|----------- |---------:|---------:|---------:|------:|--------:|----------:|---------:|---------:|----------:|------------:|
+| Tracked    | 28.22 ms | 3.989 ms | 2.638 ms |  1.01 |    0.13 | 1875.0000 | 875.0000 | 375.0000 |  10.99 MB |        1.00 |
+| NoTracking | 16.40 ms | 1.110 ms | 0.581 ms |  0.59 |    0.06 | 1031.2500 | 468.7500 | 187.5000 |   5.61 MB |        0.51 |
+
+// * Hints *
+Outliers
+  TrackingBenchmarks.NoTracking: IterationCount=10, WarmupCount=3 -> 2 outliers were removed (20.49 ms, 24.18 ms)
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Gen1        : GC Generation 1 collects per 1000 operations
+  Gen2        : GC Generation 2 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 ms        : 1 Millisecond (0.001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:24 (24.37 sec), executed benchmarks: 2
+
+Global total time: 00:00:30 (30.49 sec), executed benchmarks: 2
+// * Artifacts cleanup *
+Artifacts cleanup is finished

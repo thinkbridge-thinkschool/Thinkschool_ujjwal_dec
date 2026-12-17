@@ -1,0 +1,18 @@
+=== 1. Identity resolution (tracked) ===
+Same row loaded twice -> same object? True
+Entities in change tracker: 1
+
+=== 2. No identity resolution (AsNoTracking) ===
+Same row loaded twice -> same object? False
+Entities in change tracker: 0
+
+=== 3. Tracked vs not: does EF notice a change? ===
+Tracked entity after edit: state = Modified, HasChanges = True
+Untracked entity after edit: HasChanges = False, SaveChanges wrote 0 rows
+
+=== 4. Where it bites: a tracked context ignores fresh database values ===
+Database has Likes = 77, but the re-query returned Likes = -1 (the tracked in-memory object)
+
+=== 5. Quick timing, 10,000 rows (rough; see the benchmark for real numbers) ===
+Tracked     : 10000 rows, 60 ms, 11.3 MB allocated, tracked entities = 10000
+AsNoTracking: 10000 rows, 24 ms, 5.6 MB allocated, tracked entities = 0
