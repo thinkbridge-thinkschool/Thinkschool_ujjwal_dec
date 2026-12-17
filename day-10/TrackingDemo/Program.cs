@@ -2,6 +2,15 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+
+// dotnet run -- sql -> logs the SQL EF generates: whole entities vs projection, and a client-side evaluation
+if (args.Length > 0 && args[0] == "sql")
+{
+    QueryDemo.Run();
+    return;
+}
 
 // dotnet run                     -> demo: identity resolution, tracked vs not, the "bites you" case
 // dotnet run -c Release -- bench -> BenchmarkDotNet: 10k-row read, tracked vs AsNoTracking
@@ -22,11 +31,20 @@ public class BigQuote
     public string Text { get; set; } = "";
 }
 
-public class DemoDbContext : DbContext
+public class DemoDbContext(bool logSql = false) : DbContext
 {
     public DbSet<BigQuote> BigQuotes => Set<BigQuote>();
 
-    protected override void OnConfiguring(DbContextOptionsBuilder o) => o.UseSqlServer(Conn.String);
+    protected override void OnConfiguring(DbContextOptionsBuilder o)
+    {
+        o.UseSqlServer(Conn.String);
+        if (logSql)
+        {
+            // Dev only: print every SQL command EF sends, with real parameter values.
+            o.LogTo(Console.WriteLine, new[] { DbLoggerCategory.Database.Command.Name }, LogLevel.Information)
+             .EnableSensitiveDataLogging();
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder b) =>
         b.Entity<BigQuote>().ToTable("BigQuotes", "practice");
@@ -107,6 +125,66 @@ public static class Demo
         sw.Stop();
         var mb = (GC.GetAllocatedBytesForCurrentThread() - before) / 1024.0 / 1024.0;
         Console.WriteLine($"{label}: {rows} rows, {sw.ElapsedMilliseconds} ms, {mb:F1} MB allocated, tracked entities = {db.ChangeTracker.Entries().Count()}");
+    }
+}
+
+// Only the columns a "quote card" needs.
+public class QuoteSummaryDto
+{
+    public int Id { get; init; }
+    public string Author { get; init; } = "";
+    public int Likes { get; init; }
+}
+
+public static class QueryDemo
+{
+    // A normal C# method: EF Core cannot turn this into SQL.
+    private static bool IsPopular(int likes) => likes >= 990;
+
+    public static void Run()
+    {
+        using var db = new DemoDbContext(logSql: true);
+
+        Section("A. Whole entities: every column comes back");
+        var whole = db.BigQuotes.AsNoTracking().Where(q => q.Author == "Author 42").ToList();
+        Console.WriteLine($"-> {whole.Count} full BigQuote entities (Id, Author, CreatedAt, Likes, Text)");
+
+        Section("B. Projection to a DTO: only the needed columns");
+        var lean = db.BigQuotes
+            .Where(q => q.Author == "Author 42")
+            .Select(q => new QuoteSummaryDto { Id = q.Id, Author = q.Author, Likes = q.Likes })
+            .ToList();
+        Console.WriteLine($"-> {lean.Count} QuoteSummaryDto objects (Id, Author, Likes)");
+
+        Section("C1. Untranslatable filter: EF refuses (good, it tells you)");
+        try
+        {
+            db.BigQuotes.Where(q => IsPopular(q.Likes)).ToList();
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"-> EF threw: {ex.Message.Split('\n')[0]}");
+        }
+
+        Section("C2. The accidental 'fix': AsEnumerable() makes the error go away... by filtering in C#");
+        var rowsFromDb = 0;
+        var popularSlow = db.BigQuotes.AsNoTracking()
+            .AsEnumerable()                                   // everything after this runs in C#, not SQL
+            .Where(q => { rowsFromDb++; return IsPopular(q.Likes); })
+            .ToList();
+        Console.WriteLine($"-> {popularSlow.Count} popular quotes, but {rowsFromDb} rows were sent from the database (no WHERE in the SQL)");
+
+        Section("C3. Real fix: write the condition so EF can translate it");
+        var popularFast = db.BigQuotes.AsNoTracking()
+            .Where(q => q.Likes >= 990)                       // becomes WHERE Likes >= 990 in SQL
+            .ToList();
+        Console.WriteLine($"-> {popularFast.Count} popular quotes, and only those rows were sent from the database");
+    }
+
+    private static void Section(string title)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"==================== {title} ====================");
     }
 }
 
