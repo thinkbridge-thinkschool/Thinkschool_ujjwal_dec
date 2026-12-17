@@ -1,0 +1,34 @@
+
+==================== A. Whole entities: every column comes back ====================
+info: 12/17/2026 12:42:10.962 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (156ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [b].[Id], [b].[Author], [b].[CreatedAt], [b].[Likes], [b].[Text]
+      FROM [practice].[BigQuotes] AS [b]
+      WHERE [b].[Author] = N'Author 42'
+-> 100 full BigQuote entities (Id, Author, CreatedAt, Likes, Text)
+
+==================== B. Projection to a DTO: only the needed columns ====================
+info: 12/17/2026 12:42:11.006 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (14ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [b].[Id], [b].[Author], [b].[Likes]
+      FROM [practice].[BigQuotes] AS [b]
+      WHERE [b].[Author] = N'Author 42'
+-> 100 QuoteSummaryDto objects (Id, Author, Likes)
+
+==================== C1. Untranslatable filter: EF refuses (good, it tells you) ====================
+-> EF threw: The LINQ expression 'DbSet<BigQuote>()
+
+==================== C2. The accidental 'fix': AsEnumerable() makes the error go away... by filtering in C# ====================
+info: 12/17/2026 12:42:11.034 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [b].[Id], [b].[Author], [b].[CreatedAt], [b].[Likes], [b].[Text]
+      FROM [practice].[BigQuotes] AS [b]
+-> 1011 popular quotes, but 100000 rows were sent from the database (no WHERE in the SQL)
+
+==================== C3. Real fix: write the condition so EF can translate it ====================
+info: 12/17/2026 12:42:11.403 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (94ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [b].[Id], [b].[Author], [b].[CreatedAt], [b].[Likes], [b].[Text]
+      FROM [practice].[BigQuotes] AS [b]
+      WHERE [b].[Likes] >= 990
+-> 1011 popular quotes, and only those rows were sent from the database
