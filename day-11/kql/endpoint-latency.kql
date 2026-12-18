@@ -1,0 +1,7 @@
+// EndpointLatency: saved as a function in appi-quotes (category QuotesApi).
+// Count, p50 (typical) and p99 (worst case) response time per endpoint over the last 30 minutes.
+// Durations are server-side milliseconds; network time to the client is not included.
+requests
+| where timestamp > ago(30m)
+| summarize count(), p50=percentile(duration, 50), p99=percentile(duration, 99) by name
+| order by p99 desc

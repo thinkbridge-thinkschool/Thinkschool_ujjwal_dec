@@ -1,0 +1,258 @@
+--- Per-author query 1: COUNT ---
+ 
+-
+100
+Table 'Quotes'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Rows Executes StmtText StmtId NodeId Parent PhysicalOp LogicalOp Argument DefinedValues EstimateRows EstimateIO EstimateCPU AvgRowSize TotalSubtreeCost OutputList Warnings Type Parallel EstimateExecutions
+---- -------- -------- ------ ------ ------ ---------- --------- -------- ------------- ------------ ---------- ----------- ---------- ---------------- ---------- -------- ---- -------- ------------------
+1 1 SELECT COUNT(*)
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = @author 1 1 0 NULL NULL NULL NULL 1.0 NULL NULL NULL 0.52600896 NULL NULL SELECT 0 NULL
+0 0   |--Compute Scalar(DEFINE:([Expr1001]=CONVERT_IMPLICIT(int,[Expr1002],0))) 1 2 1 Compute Scalar Compute Scalar DEFINE:([Expr1001]=CONVERT_IMPLICIT(int,[Expr1002],0)) [Expr1001]=CONVERT_IMPLICIT(int,[Expr1002],0) 1.0 0.0 0.0 11 0.52600896 [Expr1001] NULL PLAN_ROW 0 1.0
+1 1        |--Stream Aggregate(DEFINE:([Expr1002]=Count(*))) 1 3 2 Stream Aggregate Aggregate NULL [Expr1002]=Count(*) 1.0 0.0 6.0498503E-5 11 0.52600896 [Expr1002] NULL PLAN_ROW 0 1.0
+100 1             |--Filter(WHERE:([Quotes].[dbo].[Quotes].[Author] as [q].[Author]=[@author])) 1 4 3 Filter Filter WHERE:([Quotes].[dbo].[Quotes].[Author] as [q].[Author]=[@author]) NULL 99.997505 0.0 3.6041399E-3 9 0.52594846 NULL NULL PLAN_ROW 0 1.0
+20022 1                  |--Clustered Index Scan(OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q]), WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0))) 1 5 4 Clustered Index Scan Clustered Index Scan OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q]), WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0)) [q].[Author] 99.997505 0.50016207 2.2182301E-2 80 0.52234435 [q].[Author] NULL PLAN_ROW 0 1.0
+--- Per-author query 2: latest quote ---
+Id Author CreatedAt IsDeleted OwnerId Text
+-- ------ --------- --------- ------- ----
+1054 Load Author 42 2026-12-18 02:31:05.1104789 0 1 Load quote 42 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Table 'Quotes'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Rows Executes StmtText StmtId NodeId Parent PhysicalOp LogicalOp Argument DefinedValues EstimateRows EstimateIO EstimateCPU AvgRowSize TotalSubtreeCost OutputList Warnings Type Parallel EstimateExecutions
+---- -------- -------- ------ ------ ------ ---------- --------- -------- ------------- ------------ ---------- ----------- ---------- ---------------- ---------- -------- ---- -------- ------------------
+1 1 SELECT TOP(1) [q].[Id], [q].[Author], [q].[CreatedAt], [q].[IsDeleted], [q].[OwnerId], [q].[Text]
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = @author
+ORDER BY [q].[CreatedAt] DESC 2 1 0 NULL NULL NULL NULL 1.0 NULL NULL NULL 0.55237037 NULL NULL SELECT 0 NULL
+1 1   |--Sort(TOP 1, ORDER BY:([q].[CreatedAt] DESC)) 2 2 1 Sort TopN Sort TOP 1, ORDER BY:([q].[CreatedAt] DESC) NULL 1.0 1.1261261E-2 1.1445541E-3 8144 0.55237037 [q].[Id], [q].[Author], [q].[Text], [q].[CreatedAt], [q].[IsDeleted], [q].[OwnerId] NULL PLAN_ROW 0 1.0
+100 1        |--Filter(WHERE:([Quotes].[dbo].[Quotes].[Author] as [q].[Author]=[@author])) 2 3 2 Filter Filter WHERE:([Quotes].[dbo].[Quotes].[Author] as [q].[Author]=[@author]) NULL 99.997505 0.0 1.7620239E-2 8144 0.53996456 [q].[Id], [q].[Author], [q].[Text], [q].[CreatedAt], [q].[IsDeleted], [q].[OwnerId] NULL PLAN_ROW 0 1.0
+20022 1             |--Clustered Index Scan(OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q]), WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0))) 2 4 3 Clustered Index Scan Clustered Index Scan OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q]), WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0)) [q].[Id], [q].[Author], [q].[Text], [q].[CreatedAt], [q].[IsDeleted], [q].[OwnerId] 99.997505 0.50016207 2.2182301E-2 8144 0.52234435 [q].[Id], [q].[Author], [q].[Text], [q].[CreatedAt], [q].[IsDeleted], [q].[OwnerId] NULL PLAN_ROW 0 1.0
+--- The "1" query: distinct authors (once per request) ---
+Author
+------
+Ada Lovelace
+Albert Einstein
+Confucius
+Grace Hopper
+Load Author 0
+Load Author 1
+Load Author 10
+Load Author 100
+Load Author 101
+Load Author 102
+Load Author 103
+Load Author 104
+Load Author 105
+Load Author 106
+Load Author 107
+Load Author 108
+Load Author 109
+Load Author 11
+Load Author 110
+Load Author 111
+Load Author 112
+Load Author 113
+Load Author 114
+Load Author 115
+Load Author 116
+Load Author 117
+Load Author 118
+Load Author 119
+Load Author 12
+Load Author 120
+Load Author 121
+Load Author 122
+Load Author 123
+Load Author 124
+Load Author 125
+Load Author 126
+Load Author 127
+Load Author 128
+Load Author 129
+Load Author 13
+Load Author 130
+Load Author 131
+Load Author 132
+Load Author 133
+Load Author 134
+Load Author 135
+Load Author 136
+Load Author 137
+Load Author 138
+Load Author 139
+Load Author 14
+Load Author 140
+Load Author 141
+Load Author 142
+Load Author 143
+Load Author 144
+Load Author 145
+Load Author 146
+Load Author 147
+Load Author 148
+Load Author 149
+Load Author 15
+Load Author 150
+Load Author 151
+Load Author 152
+Load Author 153
+Load Author 154
+Load Author 155
+Load Author 156
+Load Author 157
+Load Author 158
+Load Author 159
+Load Author 16
+Load Author 160
+Load Author 161
+Load Author 162
+Load Author 163
+Load Author 164
+Load Author 165
+Load Author 166
+Load Author 167
+Load Author 168
+Load Author 169
+Load Author 17
+Load Author 170
+Load Author 171
+Load Author 172
+Load Author 173
+Load Author 174
+Load Author 175
+Load Author 176
+Load Author 177
+Load Author 178
+Load Author 179
+Load Author 18
+Load Author 180
+Load Author 181
+Load Author 182
+Load Author 183
+Load Author 184
+Load Author 185
+Load Author 186
+Load Author 187
+Load Author 188
+Load Author 189
+Load Author 19
+Load Author 190
+Load Author 191
+Load Author 192
+Load Author 193
+Load Author 194
+Load Author 195
+Load Author 196
+Load Author 197
+Load Author 198
+Load Author 199
+Load Author 2
+Load Author 20
+Load Author 21
+Load Author 22
+Load Author 23
+Load Author 24
+Load Author 25
+Load Author 26
+Load Author 27
+Load Author 28
+Load Author 29
+Load Author 3
+Load Author 30
+Load Author 31
+Load Author 32
+Load Author 33
+Load Author 34
+Load Author 35
+Load Author 36
+Load Author 37
+Load Author 38
+Load Author 39
+Load Author 4
+Load Author 40
+Load Author 41
+Load Author 42
+Load Author 43
+Load Author 44
+Load Author 45
+Load Author 46
+Load Author 47
+Load Author 48
+Load Author 49
+Load Author 5
+Load Author 50
+Load Author 51
+Load Author 52
+Load Author 53
+Load Author 54
+Load Author 55
+Load Author 56
+Load Author 57
+Load Author 58
+Load Author 59
+Load Author 6
+Load Author 60
+Load Author 61
+Load Author 62
+Load Author 63
+Load Author 64
+Load Author 65
+Load Author 66
+Load Author 67
+Load Author 68
+Load Author 69
+Load Author 7
+Load Author 70
+Load Author 71
+Load Author 72
+Load Author 73
+Load Author 74
+Load Author 75
+Load Author 76
+Load Author 77
+Load Author 78
+Load Author 79
+Load Author 8
+Load Author 80
+Load Author 81
+Load Author 82
+Load Author 83
+Load Author 84
+Load Author 85
+Load Author 86
+Load Author 87
+Load Author 88
+Load Author 89
+Load Author 9
+Load Author 90
+Load Author 91
+Load Author 92
+Load Author 93
+Load Author 94
+Load Author 95
+Load Author 96
+Load Author 97
+Load Author 98
+Load Author 99
+Mark Twain
+Maya Angelou
+Tester 1
+Tester 10
+Tester 2
+Tester 3
+Tester 4
+Tester 5
+Tester 6
+Tester 7
+Tester 8
+Tester 9
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Quotes'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Rows Executes StmtText StmtId NodeId Parent PhysicalOp LogicalOp Argument DefinedValues EstimateRows EstimateIO EstimateCPU AvgRowSize TotalSubtreeCost OutputList Warnings Type Parallel EstimateExecutions
+---- -------- -------- ------ ------ ------ ---------- --------- -------- ------------- ------------ ---------- ----------- ---------- ---------------- ---------- -------- ---- -------- ------------------
+216 1 SELECT [q0].[Author]
+FROM (SELECT DISTINCT [q].[Author] FROM [Quotes] AS [q] WHERE [q].[IsDeleted] = CAST(0 AS bit)) AS [q0]
+ORDER BY [q0].[Author] 3 1 0 NULL NULL NULL NULL 215.99985 NULL NULL NULL 1.2790569 NULL NULL SELECT 0 NULL
+216 1   |--Sort(ORDER BY:([q].[Author] ASC)) 3 2 1 Sort Sort ORDER BY:([q].[Author] ASC) NULL 215.99985 1.1261261E-2 2.7131638E-3 79 1.2790569 [q].[Author] NULL PLAN_ROW 0 1.0
+216 1        |--Hash Match(Aggregate, HASH:([q].[Author]), RESIDUAL:([Quotes].[dbo].[Quotes].[Author] as [q].[Author] = [Quotes].[dbo].[Quotes].[Author] as [q].[Author])) 3 3 2 Hash Match Aggregate HASH:([q].[Author]), RESIDUAL:([Quotes].[dbo].[Quotes].[Author] as [q].[Author] = [Quotes].[dbo].[Quotes].[Author] as [q].[Author]) NULL 215.99985 0.0 0.73312712 79 1.2650825 [q].[Author] NULL PLAN_ROW 0 1.0
+20022 1             |--Clustered Index Scan(OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q]), WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0))) 3 4 3 Clustered Index Scan Clustered Index Scan OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q]), WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0)) [q].[Author] 20022.0 0.50016207 2.2182301E-2 80 0.52234435 [q].[Author] NULL PLAN_ROW 0 1.0

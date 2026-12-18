@@ -1,0 +1,9 @@
+SQL commands EF emitted for 2 calls of GET /api/authors/stats (216 authors), from the API log:
+Total 'Executed DbCommand' entries: 874  (2 requests x 433 + 8 at startup)
+
+Distinct SQL texts and how often they appear (each appears twice per log line: message + property):
+1728 SELECT TOP(1) [q].[Id], [q].[Author], [q].[CreatedAt], [q].[IsDeleted], [q].[OwnerId], [q].[Text]\nFROM [Quotes] AS [q]\nWHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = @author\nORDER BY [q].[CreatedAt] DESC
+1728 SELECT COUNT(*)\nFROM [Quotes] AS [q]\nWHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = @author
+   8 SELECT [q0].[Author]\nFROM (\n    SELECT DISTINCT [q].[Author]\n    FROM [Quotes] AS [q]\n    WHERE [q].[IsDeleted] = CAST(0 AS bit)\n) AS [q0]\nORDER BY [q0].[Author]
+   8 SELECT @result
+   8 SELECT 1
