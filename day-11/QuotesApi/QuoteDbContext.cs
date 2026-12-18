@@ -26,7 +26,19 @@ public class QuoteDbContext(DbContextOptions<QuoteDbContext> options) : DbContex
             e.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
         });
         
-        modelBuilder.Entity<Quote>().HasQueryFilter(q => !q.IsDeleted);
+        modelBuilder.Entity<Quote>(e =>
+        {
+            e.HasQueryFilter(q => !q.IsDeleted);
+
+            // Day 11 Task 2: an index key can't be nvarchar(max), so give Author its domain limit (200).
+            e.Property(q => q.Author).HasMaxLength(Quote.MaxAuthorLength);
+
+            // Seek by author, newest first; IsDeleted is included so the soft-delete filter
+            // is answered from the index too (no lookup needed for COUNT).
+            e.HasIndex(q => new { q.Author, q.CreatedAt })
+             .HasDatabaseName("IX_Quotes_Author_CreatedAt")
+             .IncludeProperties(q => new { q.IsDeleted });
+        });
 
         modelBuilder.Entity<Collection>(b =>
         {

@@ -1,0 +1,249 @@
+--- Fixed query: all authors, count + latest quote, one statement ---
+Author      
+------ - - -
+Ada Lovelace 1 Structured logs are searchable. 2026-12-10 11:01:40.1638720
+Albert Einstein 2 Imagination is more important than knowledge. 2026-12-09 04:08:00.8473820
+Confucius 2 Real knowledge is to know the extent of one's ignorance. 2026-12-11 04:08:00.8473820
+Grace Hopper 1 Traces show where time goes. 2026-12-10 12:05:10.5393780
+Load Author 0 100 Load quote 200 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-17 23:53:05.1104789
+Load Author 1 100 Load quote 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:12:05.1104789
+Load Author 10 100 Load quote 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:03:05.1104789
+Load Author 100 100 Load quote 100 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:33:05.1104789
+Load Author 101 100 Load quote 101 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:32:05.1104789
+Load Author 102 100 Load quote 102 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:31:05.1104789
+Load Author 103 100 Load quote 103 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:30:05.1104789
+Load Author 104 100 Load quote 104 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:29:05.1104789
+Load Author 105 100 Load quote 105 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:28:05.1104789
+Load Author 106 100 Load quote 106 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:27:05.1104789
+Load Author 107 100 Load quote 107 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:26:05.1104789
+Load Author 108 100 Load quote 108 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:25:05.1104789
+Load Author 109 100 Load quote 109 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:24:05.1104789
+Load Author 11 100 Load quote 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:02:05.1104789
+Load Author 110 100 Load quote 110 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:23:05.1104789
+Load Author 111 100 Load quote 111 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:22:05.1104789
+Load Author 112 100 Load quote 112 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:21:05.1104789
+Load Author 113 100 Load quote 113 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:20:05.1104789
+Load Author 114 100 Load quote 114 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:19:05.1104789
+Load Author 115 100 Load quote 115 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:18:05.1104789
+Load Author 116 100 Load quote 116 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:17:05.1104789
+Load Author 117 100 Load quote 117 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:16:05.1104789
+Load Author 118 100 Load quote 118 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:15:05.1104789
+Load Author 119 100 Load quote 119 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:14:05.1104789
+Load Author 12 100 Load quote 12 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:01:05.1104789
+Load Author 120 100 Load quote 120 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:13:05.1104789
+Load Author 121 100 Load quote 121 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:12:05.1104789
+Load Author 122 100 Load quote 122 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:11:05.1104789
+Load Author 123 100 Load quote 123 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:10:05.1104789
+Load Author 124 100 Load quote 124 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:09:05.1104789
+Load Author 125 100 Load quote 125 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:08:05.1104789
+Load Author 126 100 Load quote 126 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:07:05.1104789
+Load Author 127 100 Load quote 127 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:06:05.1104789
+Load Author 128 100 Load quote 128 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:05:05.1104789
+Load Author 129 100 Load quote 129 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:04:05.1104789
+Load Author 13 100 Load quote 13 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:00:05.1104789
+Load Author 130 100 Load quote 130 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:03:05.1104789
+Load Author 131 100 Load quote 131 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:02:05.1104789
+Load Author 132 100 Load quote 132 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:01:05.1104789
+Load Author 133 100 Load quote 133 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:00:05.1104789
+Load Author 134 100 Load quote 134 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:59:05.1104789
+Load Author 135 100 Load quote 135 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:58:05.1104789
+Load Author 136 100 Load quote 136 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:57:05.1104789
+Load Author 137 100 Load quote 137 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:56:05.1104789
+Load Author 138 100 Load quote 138 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:55:05.1104789
+Load Author 139 100 Load quote 139 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:54:05.1104789
+Load Author 14 100 Load quote 14 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:59:05.1104789
+Load Author 140 100 Load quote 140 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:53:05.1104789
+Load Author 141 100 Load quote 141 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:52:05.1104789
+Load Author 142 100 Load quote 142 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:51:05.1104789
+Load Author 143 100 Load quote 143 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:50:05.1104789
+Load Author 144 100 Load quote 144 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:49:05.1104789
+Load Author 145 100 Load quote 145 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:48:05.1104789
+Load Author 146 100 Load quote 146 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:47:05.1104789
+Load Author 147 100 Load quote 147 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:46:05.1104789
+Load Author 148 100 Load quote 148 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:45:05.1104789
+Load Author 149 100 Load quote 149 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:44:05.1104789
+Load Author 15 100 Load quote 15 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:58:05.1104789
+Load Author 150 100 Load quote 150 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:43:05.1104789
+Load Author 151 100 Load quote 151 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:42:05.1104789
+Load Author 152 100 Load quote 152 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:41:05.1104789
+Load Author 153 100 Load quote 153 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:40:05.1104789
+Load Author 154 100 Load quote 154 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:39:05.1104789
+Load Author 155 100 Load quote 155 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:38:05.1104789
+Load Author 156 100 Load quote 156 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:37:05.1104789
+Load Author 157 100 Load quote 157 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:36:05.1104789
+Load Author 158 100 Load quote 158 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:35:05.1104789
+Load Author 159 100 Load quote 159 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:34:05.1104789
+Load Author 16 100 Load quote 16 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:57:05.1104789
+Load Author 160 100 Load quote 160 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:33:05.1104789
+Load Author 161 100 Load quote 161 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:32:05.1104789
+Load Author 162 100 Load quote 162 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:31:05.1104789
+Load Author 163 100 Load quote 163 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:30:05.1104789
+Load Author 164 100 Load quote 164 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:29:05.1104789
+Load Author 165 100 Load quote 165 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:28:05.1104789
+Load Author 166 100 Load quote 166 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:27:05.1104789
+Load Author 167 100 Load quote 167 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:26:05.1104789
+Load Author 168 100 Load quote 168 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:25:05.1104789
+Load Author 169 100 Load quote 169 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:24:05.1104789
+Load Author 17 100 Load quote 17 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:56:05.1104789
+Load Author 170 100 Load quote 170 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:23:05.1104789
+Load Author 171 100 Load quote 171 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:22:05.1104789
+Load Author 172 100 Load quote 172 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:21:05.1104789
+Load Author 173 100 Load quote 173 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:20:05.1104789
+Load Author 174 100 Load quote 174 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:19:05.1104789
+Load Author 175 100 Load quote 175 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:18:05.1104789
+Load Author 176 100 Load quote 176 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:17:05.1104789
+Load Author 177 100 Load quote 177 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:16:05.1104789
+Load Author 178 100 Load quote 178 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:15:05.1104789
+Load Author 179 100 Load quote 179 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:14:05.1104789
+Load Author 18 100 Load quote 18 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:55:05.1104789
+Load Author 180 100 Load quote 180 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:13:05.1104789
+Load Author 181 100 Load quote 181 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:12:05.1104789
+Load Author 182 100 Load quote 182 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:11:05.1104789
+Load Author 183 100 Load quote 183 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:10:05.1104789
+Load Author 184 100 Load quote 184 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:09:05.1104789
+Load Author 185 100 Load quote 185 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:08:05.1104789
+Load Author 186 100 Load quote 186 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:07:05.1104789
+Load Author 187 100 Load quote 187 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:06:05.1104789
+Load Author 188 100 Load quote 188 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:05:05.1104789
+Load Author 189 100 Load quote 189 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:04:05.1104789
+Load Author 19 100 Load quote 19 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:54:05.1104789
+Load Author 190 100 Load quote 190 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:03:05.1104789
+Load Author 191 100 Load quote 191 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:02:05.1104789
+Load Author 192 100 Load quote 192 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:01:05.1104789
+Load Author 193 100 Load quote 193 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 00:00:05.1104789
+Load Author 194 100 Load quote 194 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-17 23:59:05.1104789
+Load Author 195 100 Load quote 195 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-17 23:58:05.1104789
+Load Author 196 100 Load quote 196 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-17 23:57:05.1104789
+Load Author 197 100 Load quote 197 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-17 23:56:05.1104789
+Load Author 198 100 Load quote 198 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-17 23:55:05.1104789
+Load Author 199 100 Load quote 199 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-17 23:54:05.1104789
+Load Author 2 100 Load quote 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:11:05.1104789
+Load Author 20 100 Load quote 20 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:53:05.1104789
+Load Author 21 100 Load quote 21 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:52:05.1104789
+Load Author 22 100 Load quote 22 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:51:05.1104789
+Load Author 23 100 Load quote 23 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:50:05.1104789
+Load Author 24 100 Load quote 24 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:49:05.1104789
+Load Author 25 100 Load quote 25 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:48:05.1104789
+Load Author 26 100 Load quote 26 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:47:05.1104789
+Load Author 27 100 Load quote 27 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:46:05.1104789
+Load Author 28 100 Load quote 28 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:45:05.1104789
+Load Author 29 100 Load quote 29 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:44:05.1104789
+Load Author 3 100 Load quote 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:10:05.1104789
+Load Author 30 100 Load quote 30 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:43:05.1104789
+Load Author 31 100 Load quote 31 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:42:05.1104789
+Load Author 32 100 Load quote 32 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:41:05.1104789
+Load Author 33 100 Load quote 33 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:40:05.1104789
+Load Author 34 100 Load quote 34 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:39:05.1104789
+Load Author 35 100 Load quote 35 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:38:05.1104789
+Load Author 36 100 Load quote 36 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:37:05.1104789
+Load Author 37 100 Load quote 37 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:36:05.1104789
+Load Author 38 100 Load quote 38 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:35:05.1104789
+Load Author 39 100 Load quote 39 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:34:05.1104789
+Load Author 4 100 Load quote 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:09:05.1104789
+Load Author 40 100 Load quote 40 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:33:05.1104789
+Load Author 41 100 Load quote 41 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:32:05.1104789
+Load Author 42 100 Load quote 42 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:31:05.1104789
+Load Author 43 100 Load quote 43 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:30:05.1104789
+Load Author 44 100 Load quote 44 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:29:05.1104789
+Load Author 45 100 Load quote 45 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:28:05.1104789
+Load Author 46 100 Load quote 46 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:27:05.1104789
+Load Author 47 100 Load quote 47 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:26:05.1104789
+Load Author 48 100 Load quote 48 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:25:05.1104789
+Load Author 49 100 Load quote 49 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:24:05.1104789
+Load Author 5 100 Load quote 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:08:05.1104789
+Load Author 50 100 Load quote 50 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:23:05.1104789
+Load Author 51 100 Load quote 51 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:22:05.1104789
+Load Author 52 100 Load quote 52 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:21:05.1104789
+Load Author 53 100 Load quote 53 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:20:05.1104789
+Load Author 54 100 Load quote 54 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:19:05.1104789
+Load Author 55 100 Load quote 55 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:18:05.1104789
+Load Author 56 100 Load quote 56 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:17:05.1104789
+Load Author 57 100 Load quote 57 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:16:05.1104789
+Load Author 58 100 Load quote 58 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:15:05.1104789
+Load Author 59 100 Load quote 59 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:14:05.1104789
+Load Author 6 100 Load quote 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:07:05.1104789
+Load Author 60 100 Load quote 60 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:13:05.1104789
+Load Author 61 100 Load quote 61 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:12:05.1104789
+Load Author 62 100 Load quote 62 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:11:05.1104789
+Load Author 63 100 Load quote 63 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:10:05.1104789
+Load Author 64 100 Load quote 64 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:09:05.1104789
+Load Author 65 100 Load quote 65 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:08:05.1104789
+Load Author 66 100 Load quote 66 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:07:05.1104789
+Load Author 67 100 Load quote 67 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:06:05.1104789
+Load Author 68 100 Load quote 68 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:05:05.1104789
+Load Author 69 100 Load quote 69 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:04:05.1104789
+Load Author 7 100 Load quote 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:06:05.1104789
+Load Author 70 100 Load quote 70 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:03:05.1104789
+Load Author 71 100 Load quote 71 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:02:05.1104789
+Load Author 72 100 Load quote 72 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:01:05.1104789
+Load Author 73 100 Load quote 73 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 02:00:05.1104789
+Load Author 74 100 Load quote 74 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:59:05.1104789
+Load Author 75 100 Load quote 75 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:58:05.1104789
+Load Author 76 100 Load quote 76 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:57:05.1104789
+Load Author 77 100 Load quote 77 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:56:05.1104789
+Load Author 78 100 Load quote 78 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:55:05.1104789
+Load Author 79 100 Load quote 79 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:54:05.1104789
+Load Author 8 100 Load quote 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:05:05.1104789
+Load Author 80 100 Load quote 80 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:53:05.1104789
+Load Author 81 100 Load quote 81 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:52:05.1104789
+Load Author 82 100 Load quote 82 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:51:05.1104789
+Load Author 83 100 Load quote 83 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:50:05.1104789
+Load Author 84 100 Load quote 84 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:49:05.1104789
+Load Author 85 100 Load quote 85 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:48:05.1104789
+Load Author 86 100 Load quote 86 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:47:05.1104789
+Load Author 87 100 Load quote 87 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:46:05.1104789
+Load Author 88 100 Load quote 88 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:45:05.1104789
+Load Author 89 100 Load quote 89 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:44:05.1104789
+Load Author 9 100 Load quote 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 03:04:05.1104789
+Load Author 90 100 Load quote 90 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:43:05.1104789
+Load Author 91 100 Load quote 91 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:42:05.1104789
+Load Author 92 100 Load quote 92 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:41:05.1104789
+Load Author 93 100 Load quote 93 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:40:05.1104789
+Load Author 94 100 Load quote 94 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:39:05.1104789
+Load Author 95 100 Load quote 95 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:38:05.1104789
+Load Author 96 100 Load quote 96 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:37:05.1104789
+Load Author 97 100 Load quote 97 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:36:05.1104789
+Load Author 98 100 Load quote 98 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:35:05.1104789
+Load Author 99 100 Load quote 99 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 2026-12-18 01:34:05.1104789
+Mark Twain 3 Courage is resistance to fear, not absence of fear. 2026-12-12 04:08:00.8473820
+Maya Angelou 3 Try to be a rainbow in someone's cloud. 2026-12-13 04:08:00.8473820
+Tester 1 1 App Insights quote 1 2026-12-10 13:03:57.3344260
+Tester 10 1 App Insights quote 10 2026-12-10 13:03:57.5145670
+Tester 2 1 App Insights quote 2 2026-12-10 13:03:57.3876900
+Tester 3 1 App Insights quote 3 2026-12-10 13:03:57.4053270
+Tester 4 1 App Insights quote 4 2026-12-10 13:03:57.4180100
+Tester 5 1 App Insights quote 5 2026-12-10 13:03:57.4326680
+Tester 6 1 App Insights quote 6 2026-12-10 13:03:57.4481920
+Tester 7 1 App Insights quote 7 2026-12-10 13:03:57.4711640
+Tester 8 1 App Insights quote 8 2026-12-10 13:03:57.4859600
+Tester 9 1 App Insights quote 9 2026-12-10 13:03:57.4997440
+Table 'Quotes'. Scan count 433, logical reads 1713, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Rows Executes StmtText StmtId NodeId Parent PhysicalOp LogicalOp Argument DefinedValues EstimateRows EstimateIO EstimateCPU AvgRowSize TotalSubtreeCost OutputList Warnings Type Parallel EstimateExecutions
+---- -------- -------- ------ ------ ------ ---------- --------- -------- ------------- ------------ ---------- ----------- ---------- ---------------- ---------- -------- ---- -------- ------------------
+216 1 SELECT [q].[Author], COUNT(*), (
+    SELECT TOP(1) [q0].[Text]
+    FROM [Quotes] AS [q0]
+    WHERE [q0].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = [q0].[Author]
+    ORDER BY [q0].[CreatedAt] DESC), (
+    SELECT TOP(1) [q1].[CreatedAt]
+    FROM [Quotes] AS [q1]
+    WHERE [q1].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = [q1].[Author]
+    ORDER BY [q1].[CreatedAt] DESC)
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit)
+GROUP BY [q].[Author]
+ORDER BY [q].[Author] 1 1 0 NULL NULL NULL NULL 215.99989 NULL NULL NULL 1.4445256 NULL NULL SELECT 0 NULL
+0 0   |--Compute Scalar(DEFINE:([Expr1007]=[Expr1006])) 1 2 1 Compute Scalar Compute Scalar DEFINE:([Expr1007]=[Expr1006]) [Expr1007]=[Expr1006] 215.99989 0.0 2.159999E-5 4077 1.4445256 [q].[Author], [Expr1001], [Expr1004], [Expr1007] NULL PLAN_ROW 0 1.0
+216 1        |--Nested Loops(Left Outer Join, OUTER REFERENCES:([q].[Author], [Expr1012]) WITH ORDERED PREFETCH) 1 3 2 Nested Loops Left Outer Join OUTER REFERENCES:([q].[Author], [Expr1012]) WITH ORDERED PREFETCH NULL 215.99989 0.0 9.0287958E-4 4077 1.444504 [q].[Author], [Expr1001], [Expr1004], [Expr1006] NULL PLAN_ROW 0 1.0
+0 0             |--Compute Scalar(DEFINE:([Expr1004]=[Quotes].[dbo].[Quotes].[Text] as [q0].[Text])) 1 5 3 Compute Scalar Compute Scalar DEFINE:([Expr1004]=[Quotes].[dbo].[Quotes].[Text] as [q0].[Text]) [Expr1004]=[Quotes].[dbo].[Quotes].[Text] as [q0].[Text] 215.99989 0.0 2.159999E-5 4069 1.4026147 [q].[Author], [Expr1001], [Expr1004] NULL PLAN_ROW 0 1.0
+216 1             |    |--Nested Loops(Left Outer Join, OUTER REFERENCES:([q].[Author])) 1 6 5 Nested Loops Left Outer Join OUTER REFERENCES:([q].[Author]) NULL 215.99989 0.0 9.0287958E-4 4069 1.402593 [q].[Author], [Expr1001], [q0].[Text] NULL PLAN_ROW 0 1.0
+0 0             |         |--Compute Scalar(DEFINE:([Expr1001]=CONVERT_IMPLICIT(int,[Expr1010],0))) 1 7 6 Compute Scalar Compute Scalar DEFINE:([Expr1001]=CONVERT_IMPLICIT(int,[Expr1010],0)) [Expr1001]=CONVERT_IMPLICIT(int,[Expr1010],0) 215.99989 0.0 0.0 43 0.14481732 [q].[Author], [Expr1001] NULL PLAN_ROW 0 1.0
+216 1             |         |    |--Stream Aggregate(GROUP BY:([q].[Author]) DEFINE:([Expr1010]=Count(*))) 1 8 7 Stream Aggregate Aggregate GROUP BY:([q].[Author]) [Expr1010]=Count(*) 215.99989 0.0 0.0121212 43 0.14481732 [q].[Author], [Expr1010] NULL PLAN_ROW 0 1.0
+20022 1             |         |         |--Index Scan(OBJECT:([Quotes].[dbo].[Quotes].[IX_Quotes_Author_CreatedAt] AS [q]),  WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0)) ORDERED FORWARD) 1 9 8 Index Scan Index Scan OBJECT:([Quotes].[dbo].[Quotes].[IX_Quotes_Author_CreatedAt] AS [q]),  WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0)) ORDERED FORWARD [q].[Author] 20022.0 0.10090278 2.2182301E-2 40 0.12308507 [q].[Author] NULL PLAN_ROW 0 1.0
+216 216             |         |--Top(TOP EXPRESSION:((1))) 1 10 6 Top Top TOP EXPRESSION:((1)) NULL 1.0 0.0 0.0000001 4035 1.2568729 [q0].[Text] NULL PLAN_ROW 0 215.99989
+216 216             |              |--Nested Loops(Inner Join, OUTER REFERENCES:([q0].[Id], [Expr1011]) WITH ORDERED PREFETCH) 1 11 10 Nested Loops Inner Join OUTER REFERENCES:([q0].[Id], [Expr1011]) WITH ORDERED PREFETCH NULL 1.0 0.0 3.8747245E-4 4043 1.2568513 [q0].[Text], [q0].[CreatedAt] NULL PLAN_ROW 0 215.99989
+216 216             |                   |--Index Seek(OBJECT:([Quotes].[dbo].[Quotes].[IX_Quotes_Author_CreatedAt] AS [q0]), SEEK:([q0].[Author]=[Quotes].[dbo].[Quotes].[Author] as [q].[Author]),  WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q0].[IsDeleted]=(0)) ORDERED BACKWARD) 1 13 11 Index Seek Index Seek OBJECT:([Quotes].[dbo].[Quotes].[IX_Quotes_Author_CreatedAt] AS [q0]), SEEK:([q0].[Author]=[Quotes].[dbo].[Quotes].[Author] as [q].[Author]),  WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q0].[IsDeleted]=(0)) ORDERED BACKWARD [q0].[Id], [q0].[CreatedAt], [q0].[IsDeleted] 1.0 0.003125 2.5896897E-4 20 4.0839612E-2 [q0].[Id], [q0].[CreatedAt], [q0].[IsDeleted] NULL PLAN_ROW 0 215.99989
+216 216             |                   |--Clustered Index Seek(OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q0]), SEEK:([q0].[Id]=[Quotes].[dbo].[Quotes].[Id] as [q0].[Id]) LOOKUP ORDERED FORWARD) 1 15 11 Clustered Index Seek Clustered Index Seek OBJECT:([Quotes].[dbo].[Quotes].[PK_Quotes] AS [q0]), SEEK:([q0].[Id]=[Quotes].[dbo].[Quotes].[Id] as [q0].[Id]) LOOKUP ORDERED FORWARD [q0].[Text] 1.0 0.003125 0.0001581 4035 1.2159389 [q0].[Text] NULL PLAN_ROW 0 430.0
+216 216             |--Top(TOP EXPRESSION:((1))) 1 16 3 Top Top TOP EXPRESSION:((1)) NULL 1.0 0.0 0.0000001 15 4.0986493E-2 [Expr1006] NULL PLAN_ROW 0 215.99989
+0 0                  |--Compute Scalar(DEFINE:([Expr1006]=[Quotes].[dbo].[Quotes].[CreatedAt] as [q1].[CreatedAt])) 1 17 16 Compute Scalar Compute Scalar DEFINE:([Expr1006]=[Quotes].[dbo].[Quotes].[CreatedAt] as [q1].[CreatedAt]) [Expr1006]=[Quotes].[dbo].[Quotes].[CreatedAt] as [q1].[CreatedAt] 1.0 0.0 9.2696755E-6 23 4.0964894E-2 [q1].[CreatedAt], [Expr1006] NULL PLAN_ROW 0 215.99989
+216 216                       |--Index Seek(OBJECT:([Quotes].[dbo].[Quotes].[IX_Quotes_Author_CreatedAt] AS [q1]), SEEK:([q1].[Author]=[Quotes].[dbo].[Quotes].[Author] as [q].[Author]),  WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q1].[IsDeleted]=(0)) ORDERED BACKWARD) 1 18 17 Index Seek Index Seek OBJECT:([Quotes].[dbo].[Quotes].[IX_Quotes_Author_CreatedAt] AS [q1]), SEEK:([q1].[Author]=[Quotes].[dbo].[Quotes].[Author] as [q].[Author]),  WHERE:([Quotes].[dbo].[Quotes].[IsDeleted] as [q1].[IsDeleted]=(0)) ORDERED BACKWARD [q1].[Id], [q1].[CreatedAt], [q1].[IsDeleted] 1.0 0.003125 2.5896897E-4 20 4.0839612E-2 [q1].[Id], [q1].[CreatedAt], [q1].[IsDeleted] NULL PLAN_ROW 0 215.99989
