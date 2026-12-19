@@ -206,4 +206,40 @@ public class CollectionEndpointTests(SqlServerFixture sql)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+        [Fact]
+    public async Task ViewDapper_ReturnsExactlyWhatTheEfViewReturns_IncludingSoftDelete()
+    {
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
+        var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        var ids = new List<int>();
+        foreach (var text in new[] { "Keep me", "Delete me" })
+        {
+            var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text });
+            var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+            await client.PostAsJsonAsync($"/api/collections/{collectionId}/items", new { quoteId });
+            ids.Add(quoteId);
+        }
+        await client.DeleteAsync($"/api/quotes/{ids[1]}");
+
+        var ef = await client.GetStringAsync($"/api/collections/{collectionId}/view");
+        var dapper = await client.GetStringAsync($"/api/collections/{collectionId}/view-dapper");
+
+        Assert.Equal(ef, dapper);
+        Assert.Contains("Keep me", dapper);
+        Assert.DoesNotContain("Delete me", dapper);
+    }
+
+    [Fact]
+    public async Task ViewDapper_UnknownId_Returns404()
+    {
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
+        var client = factory.CreateAnonymousClient();
+
+        var response = await client.GetAsync("/api/collections/999/view-dapper");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
