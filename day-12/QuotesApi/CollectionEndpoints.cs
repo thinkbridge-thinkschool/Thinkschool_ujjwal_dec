@@ -31,7 +31,7 @@ public static class CollectionEndpoints
             await repo.AddAsync(collection, ct);
             return Results.Created($"/api/collections/{collection.Id}", CollectionResponse.From(collection));
         }).RequireAuthorization("can-edit-collections");
-        
+
         group.MapGet("/{id:int}", async (int id, ICollectionRepository repo, CancellationToken ct) =>
             await repo.GetByIdAsync(id, ct) is { } c ? Results.Ok(CollectionResponse.From(c)) : Results.NotFound());
 
@@ -53,6 +53,10 @@ public static class CollectionEndpoints
         // GET /api/collections/{id}/view: read model for the collection screen (query side, via MediatR).
         group.MapGet("/{id:int}/view", async (int id, IMediator mediator, CancellationToken ct) =>
             await mediator.Send(new GetCollectionViewQuery(id), ct) is { } view ? Results.Ok(view) : Results.NotFound());
+
+                // GET /api/collections/{id}/view-dapper: same read model, Dapper instead of EF (for comparison).
+        group.MapGet("/{id:int}/view-dapper", async (int id, IMediator mediator, CancellationToken ct) =>
+            await mediator.Send(new GetCollectionViewDapperQuery(id), ct) is { } view ? Results.Ok(view) : Results.NotFound());
 
 
         group.MapDelete("/{id:int}/items/{quoteId:int}", async (int id, int quoteId, ICollectionRepository repo, CancellationToken ct) =>
