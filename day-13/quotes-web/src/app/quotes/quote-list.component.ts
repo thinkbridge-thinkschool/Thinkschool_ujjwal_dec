@@ -3,12 +3,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { describeApiError } from './api-error';
 import { Quote } from './quote';
+import { QuoteDetailComponent } from './quote-detail.component';
 import { QuoteService } from './quote.service';
 
 @Component({
   selector: 'app-quote-list',
-  imports: [DatePipe],
+  imports: [DatePipe, QuoteDetailComponent],
   templateUrl: './quote-list.component.html',
   styleUrl: './quote-list.component.css',
 })
@@ -20,6 +22,7 @@ export class QuoteListComponent {
   readonly search = signal('');
   readonly status = signal<'loading' | 'loaded' | 'error'>('loading');
   readonly errorMessage = signal('');
+  readonly selectedId = signal<number | null>(null);
 
   readonly filtered = computed(() => {
     const term = this.search().trim().toLowerCase();
@@ -40,6 +43,10 @@ export class QuoteListComponent {
     this.load(1, 50);
   }
 
+  select(id: number): void {
+    this.selectedId.set(id);
+  }
+
   onSearch(event: Event): void {
     this.search.set((event.target as HTMLInputElement).value);
   }
@@ -55,34 +62,9 @@ export class QuoteListComponent {
           this.status.set('loaded');
         },
         error: (err: HttpErrorResponse) => {
-          this.errorMessage.set(this.describeError(err));
+          this.errorMessage.set(describeApiError(err));
           this.status.set('error');
         },
       });
-  }
-
-  private describeError(err: HttpErrorResponse): string {
-    const problem =
-      typeof err.error === 'object' && err.error !== null
-        ? (err.error as { title?: string; detail?: string; errors?: Record<string, string[]> })
-        : null;
-
-    // Status 0 = browser could not connect. 502/503/504, or any 5xx without a
-    // ProblemDetails title, is the dev proxy reporting that the API is down.
-    const unreachable =
-      err.status === 0 ||
-      err.status === 502 ||
-      err.status === 503 ||
-      err.status === 504 ||
-      (err.status >= 500 && !problem?.title);
-    if (unreachable) {
-      return 'Could not reach the API. Is it running on http://localhost:5143?';
-    }
-
-    const firstValidationError = Object.values(problem?.errors ?? {}).flat()[0];
-    const reason = (firstValidationError ?? problem?.detail ?? problem?.title ?? err.statusText ?? '')
-      .trim()
-      .replace(/\.+$/, '');
-    return `The API returned ${err.status}${reason ? `: ${reason}` : ''}.`;
   }
 }

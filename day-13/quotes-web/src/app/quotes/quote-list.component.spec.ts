@@ -68,4 +68,27 @@ describe('QuoteListComponent describeError', () => {
       'The API returned 400: One or more validation errors occurred.',
     );
   });
+
+  it('clicking a quote selects and highlights it and asks the detail view for it', async () => {
+    const fixture = TestBed.createComponent(QuoteListComponent);
+    http.expectOne((r) => r.url === '/api/quotes').flush([
+      { id: 1, author: 'A', text: 'First', createdAt: '2026-12-10T11:01:40', isDeleted: false, ownerId: 'o1' },
+      { id: 2, author: 'B', text: 'Second', createdAt: '2026-12-10T11:01:40', isDeleted: false, ownerId: 'o2' },
+    ]);
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const items = root.querySelectorAll<HTMLButtonElement>('button.item');
+    expect(items.length).toBe(2);
+
+    items[1].click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selectedId()).toBe(2);
+    expect(items[1].classList.contains('selected')).toBe(true);
+    expect(items[0].classList.contains('selected')).toBe(false);
+    http.expectOne('/api/quotes/2').flush({
+      id: 2, author: 'B', text: 'Second', createdAt: '2026-12-10T11:01:40', isDeleted: false, ownerId: 'o2',
+    });
+  });
 });

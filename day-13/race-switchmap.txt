@@ -1,0 +1,34 @@
+
+> quotes-web@0.0.0 test
+> ng test --watch=false
+
+❯ Building...
+✔ Building...
+Initial chunk files                       | Names                                  |  Raw size
+chunk-CU4PMBFR.js                         | -                                      |  13.41 kB | 
+chunk-KUZAOZOC.js                         | -                                      |   8.49 kB | 
+spec-app-quotes-quote-detail.component.js | spec-app-quotes-quote-detail.component |   5.95 kB | 
+chunk-RSTWSNOR.js                         | -                                      |   4.75 kB | 
+spec-app-quotes-quote-list.component.js   | spec-app-quotes-quote-list.component   |   3.86 kB | 
+spec-app-quotes-api-error.js              | spec-app-quotes-api-error              |   3.34 kB | 
+spec-app-quotes-quote.service.js          | spec-app-quotes-quote.service          |   2.38 kB | 
+spec-app-app.js                           | spec-app-app                           |   2.03 kB | 
+chunk-5H74HKNB.js                         | -                                      |   1.63 kB | 
+chunk-2ZTIFOQP.js                         | -                                      |   1.48 kB | 
+init-testbed.js                           | init-testbed                           |   1.21 kB | 
+vitest-mock-patch.js                      | vitest-mock-patch                      | 974 bytes | 
+styles.css                                | styles                                 |  56 bytes | 
+
+                                          | Initial total                          |  49.56 kB
+
+Application bundle generation complete. [1.109 seconds] - 2026-12-21T09:24:14.655Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/ujjwalsrivastava/thinkschool/day-13/quotes-web[39m
+
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m36 passed[39m[22m[90m (36)[39m
+[2m   Start at [22m 14:54:14
+[2m   Duration [22m 1.23s[2m (transform 300ms, setup 1.42s, import 352ms, tests 375ms, environment 3.10s)[22m
+

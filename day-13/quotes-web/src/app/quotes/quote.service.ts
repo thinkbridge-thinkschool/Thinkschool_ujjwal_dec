@@ -15,6 +15,10 @@ export function asUtc(timestamp: string): string {
   return HAS_TIMEZONE.test(timestamp) ? timestamp : `${timestamp}Z`;
 }
 
+function withUtcCreatedAt(quote: Quote): Quote {
+  return { ...quote, createdAt: asUtc(quote.createdAt) };
+}
+
 @Injectable({ providedIn: 'root' })
 export class QuoteService {
   private readonly http = inject(HttpClient);
@@ -23,6 +27,10 @@ export class QuoteService {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http
       .get<Quote[]>('/api/quotes', { params })
-      .pipe(map((quotes) => quotes.map((q) => ({ ...q, createdAt: asUtc(q.createdAt) }))));
+      .pipe(map((quotes) => quotes.map(withUtcCreatedAt)));
+  }
+
+  getQuote(id: number): Observable<Quote> {
+    return this.http.get<Quote>(`/api/quotes/${id}`).pipe(map(withUtcCreatedAt));
   }
 }
