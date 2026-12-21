@@ -1,0 +1,98 @@
+
+> quotes-web@0.0.0 test
+> ng test --watch=false
+
+❯ Building...
+✔ Building...
+Initial chunk files                       | Names                                  |  Raw size
+chunk-Y6V7LROX.js                         | -                                      |  13.41 kB | 
+chunk-6WRCFVUG.js                         | -                                      |   8.49 kB | 
+spec-app-quotes-quote-detail.component.js | spec-app-quotes-quote-detail.component |   5.95 kB | 
+chunk-RSTWSNOR.js                         | -                                      |   4.75 kB | 
+spec-app-quotes-quote-list.component.js   | spec-app-quotes-quote-list.component   |   3.86 kB | 
+spec-app-quotes-api-error.js              | spec-app-quotes-api-error              |   3.34 kB | 
+spec-app-quotes-quote.service.js          | spec-app-quotes-quote.service          |   2.38 kB | 
+spec-app-app.js                           | spec-app-app                           |   2.03 kB | 
+chunk-5H74HKNB.js                         | -                                      |   1.63 kB | 
+chunk-2ZTIFOQP.js                         | -                                      |   1.48 kB | 
+init-testbed.js                           | init-testbed                           |   1.21 kB | 
+vitest-mock-patch.js                      | vitest-mock-patch                      | 974 bytes | 
+styles.css                                | styles                                 |  56 bytes | 
+
+                                          | Initial total                          |  49.56 kB
+
+Application bundle generation complete. [1.301 seconds] - 2026-12-21T09:24:03.038Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/ujjwalsrivastava/thinkschool/day-13/quotes-web[39m
+
+ [31m❯[39m [30m[46m quotes-web [49m[39m src/app/quotes/quote-detail.component.spec.ts [2m([22m[2m8 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 117[2mms[22m[39m
+[31m     [31m×[31m select A, select B, answer B, then answer A late: B is still shown[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m select A, select B, answer A first: still loading B, then shows B[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m a late error for A does not replace B[39m[32m 9[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m quotes-web [49m[39m src/app/quotes/quote-detail.component.spec.ts[2m > [22mQuoteDetailComponent stale responses[2m > [22mselect A, select B, answer B, then answer A late: B is still shown
+[31m[1mAssertionError[22m: expected 1 to be 2 // Object.is equality[39m
+
+- Expected
++ Received
+
+- 2
++ 1
+
+[36m [2m❯[22m src/app/quotes/quote-detail.component.spec.ts:[2m138:51[22m[39m
+    [90m136|[39m     [35mawait[39m fixture[33m.[39m[34mwhenStable[39m()[33m;[39m
+    [90m137|[39m
+    [90m138|[39m     [34mexpect[39m(fixture[33m.[39mcomponentInstance[33m.[39m[34mquote[39m()[33m?.[39mid)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m   |[39m                                                   [31m^[39m
+    [90m139|[39m     [34mexpect[39m([34mtext[39m(fixture))[33m.[39m[34mtoContain[39m([32m'Author B'[39m)[33m;[39m
+    [90m140|[39m     [34mexpect[39m([34mtext[39m(fixture))[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'Author A'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m quotes-web [49m[39m src/app/quotes/quote-detail.component.spec.ts[2m > [22mQuoteDetailComponent stale responses[2m > [22mselect A, select B, answer A first: still loading B, then shows B
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+- Expected
++ Received
+
+- false
++ true
+
+[36m [2m❯[22m src/app/quotes/quote-detail.component.spec.ts:[2m146:46[22m[39m
+    [90m144|[39m     [35mawait[39m [34mselect[39m(fixture[33m,[39m [34m1[39m)[33m;[39m
+    [90m145|[39m     [35mawait[39m [34mselect[39m(fixture[33m,[39m [34m2[39m)[33m;[39m
+    [90m146|[39m     [34mexpect[39m(service[33m.[39mpending[33m.[39m[35mget[39m([34m1[39m)[33m?.[39mobserved)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m147|[39m
+    [90m148|[39m     service[33m.[39m[34manswer[39m([34mquote[39m([34m1[39m[33m,[39m [32m'Author A'[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m quotes-web [49m[39m src/app/quotes/quote-detail.component.spec.ts[2m > [22mQuoteDetailComponent stale responses[2m > [22ma late error for A does not replace B
+[31m[1mAssertionError[22m: expected 'This quote no longer exists.' to be null[39m
+
+- Expected:
+null
+
++ Received:
+"This quote no longer exists."
+
+[36m [2m❯[22m src/app/quotes/quote-detail.component.spec.ts:[2m166:47[22m[39m
+    [90m164|[39m     [35mawait[39m fixture[33m.[39m[34mwhenStable[39m()[33m;[39m
+    [90m165|[39m
+    [90m166|[39m     [34mexpect[39m(fixture[33m.[39mcomponentInstance[33m.[39m[34merror[39m())[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                               [31m^[39m
+    [90m167|[39m     [34mexpect[39m([34mtext[39m(fixture))[33m.[39m[34mtoContain[39m([32m'Author B'[39m)[33m;[39m
+    [90m168|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m33 passed[39m[22m[90m (36)[39m
+[2m   Start at [22m 14:54:03
+[2m   Duration [22m 1.59s[2m (transform 350ms, setup 1.66s, import 348ms, tests 317ms, environment 4.48s)[22m
+

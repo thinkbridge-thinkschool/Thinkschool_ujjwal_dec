@@ -55,4 +55,14 @@ describe('QuoteService', () => {
     ]);
     expect(new Date(quotes[0].createdAt).toISOString()).toBe('2026-12-10T11:01:40.163Z');
   });
+
+  it('getQuote requests one quote by id and marks createdAt as UTC', async () => {
+    const result = firstValueFrom(service.getQuote(42));
+
+    const req = http.expectOne('/api/quotes/42');
+    expect(req.request.method).toBe('GET');
+    req.flush(quote(42, '2026-12-10T11:01:40.163872'));
+
+    expect((await result).createdAt).toBe('2026-12-10T11:01:40.163872Z');
+  });
 });
