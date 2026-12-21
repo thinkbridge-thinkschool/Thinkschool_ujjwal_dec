@@ -1,0 +1,28 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+
+import { Quote } from './quote';
+
+/** Matches a trailing UTC designator or numeric offset: Z, +05:30, -0800. */
+const HAS_TIMEZONE = /(Z|[+-]\d{2}:?\d{2})$/i;
+
+/**
+ * The API stores createdAt in UTC but serialises it without a timezone,
+ * which browsers would otherwise read as local time.
+ */
+export function asUtc(timestamp: string): string {
+  return HAS_TIMEZONE.test(timestamp) ? timestamp : `${timestamp}Z`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class QuoteService {
+  private readonly http = inject(HttpClient);
+
+  getQuotes(page: number, size: number): Observable<Quote[]> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http
+      .get<Quote[]>('/api/quotes', { params })
+      .pipe(map((quotes) => quotes.map((q) => ({ ...q, createdAt: asUtc(q.createdAt) }))));
+  }
+}
