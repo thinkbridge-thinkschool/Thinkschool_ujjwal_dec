@@ -1,0 +1,60 @@
+<section class="quotes">
+  <h1>Quotes</h1>
+
+  <div class="layout">
+    <div class="list">
+      <app-login-form />
+      <app-quote-create (created)="onCreated($event)" />
+
+      <label class="search">
+        <span>Search by author or text</span>
+        <input
+          type="search"
+          placeholder="e.g. Twain"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      @switch (status()) {
+        @case ('loading') {
+          <p class="state">Loading quotes…</p>
+        }
+        @case ('error') {
+          <p class="state error" role="alert">{{ errorMessage() }}</p>
+        }
+        @case ('loaded') {
+          <p class="count">{{ count() }} of {{ quotes().length }} quotes</p>
+
+          @if (quotes().length === 0) {
+            <p class="state">No quotes yet.</p>
+          } @else if (filtered().length === 0) {
+            <p class="state">No quotes match "{{ search() }}".</p>
+          } @else {
+            <ul>
+              @for (q of filtered(); track q.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="item"
+                    [class.selected]="q.id === selectedId()"
+                    [attr.aria-pressed]="q.id === selectedId()"
+                    (click)="select(q.id)"
+                  >
+                    <span class="text">{{ q.text }}</span>
+                    <span class="meta">
+                      <span class="author">{{ q.author }}</span>
+                      <time [attr.datetime]="q.createdAt">{{ q.createdAt | date: 'medium' }}</time>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </div>
+
+    <app-quote-detail [quoteId]="selectedId()" />
+  </div>
+</section>

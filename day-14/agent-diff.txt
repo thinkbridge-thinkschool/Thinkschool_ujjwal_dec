@@ -1,0 +1,1182 @@
+diff --git a/day-13/quotes-web/src/app/app.config.ts b/day-13/quotes-web/src/app/app.config.ts
+index d190d4e..02c3a7f 100644
+--- a/day-13/quotes-web/src/app/app.config.ts
++++ b/day-13/quotes-web/src/app/app.config.ts
+@@ -3,12 +3,14 @@ import {
+   provideBrowserGlobalErrorListeners,
+   provideZonelessChangeDetection,
+ } from '@angular/core';
+-import { provideHttpClient, withFetch } from '@angular/common/http';
++import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
++
++import { authInterceptor } from './auth/auth.interceptor';
+ 
+ export const appConfig: ApplicationConfig = {
+   providers: [
+     provideBrowserGlobalErrorListeners(),
+     provideZonelessChangeDetection(),
+-    provideHttpClient(withFetch()),
++    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+   ],
+ };
+diff --git a/day-13/quotes-web/src/app/auth/auth.interceptor.spec.ts b/day-13/quotes-web/src/app/auth/auth.interceptor.spec.ts
+new file mode 100644
+index 0000000..c3a162b
+--- /dev/null
++++ b/day-13/quotes-web/src/app/auth/auth.interceptor.spec.ts
+@@ -0,0 +1,66 @@
++import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
++import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
++import { TestBed } from '@angular/core/testing';
++
++import { authInterceptor } from './auth.interceptor';
++import { AuthService } from './auth.service';
++
++describe('authInterceptor', () => {
++  let http: HttpClient;
++  let controller: HttpTestingController;
++  let auth: AuthService;
++
++  beforeEach(() => {
++    TestBed.configureTestingModule({
++      providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
++    });
++    http = TestBed.inject(HttpClient);
++    controller = TestBed.inject(HttpTestingController);
++    auth = TestBed.inject(AuthService);
++  });
++
++  afterEach(() => controller.verify());
++
++  function logIn(token: string): void {
++    auth.login('a@example.com', 'secret').subscribe();
++    controller
++      .expectOne('/api/auth/login')
++      .flush({ access_token: token, refresh_token: 'r', expires_in: 3600 });
++  }
++
++  it('adds no Authorization header when there is no token', () => {
++    http.get('/api/quotes').subscribe();
++    const req = controller.expectOne('/api/quotes');
++    expect(req.request.headers.has('Authorization')).toBe(false);
++    req.flush([]);
++  });
++
++  it('adds Authorization: Bearer <token> to /api requests once logged in', () => {
++    logIn('token-123');
++    http.post('/api/quotes', { author: 'A', text: 'T' }).subscribe();
++    const req = controller.expectOne('/api/quotes');
++    expect(req.request.headers.get('Authorization')).toBe('Bearer token-123');
++    req.flush({});
++  });
++
++  it('does not add the header to requests outside /api', () => {
++    logIn('token-123');
++    http.get('/assets/config.json').subscribe();
++    http.get('https://example.com/api/quotes').subscribe();
++    const local = controller.expectOne('/assets/config.json');
++    const external = controller.expectOne('https://example.com/api/quotes');
++    expect(local.request.headers.has('Authorization')).toBe(false);
++    expect(external.request.headers.has('Authorization')).toBe(false);
++    local.flush({});
++    external.flush({});
++  });
++
++  it('stops adding the header after logout', () => {
++    logIn('token-123');
++    auth.logout();
++    http.get('/api/quotes').subscribe();
++    const req = controller.expectOne('/api/quotes');
++    expect(req.request.headers.has('Authorization')).toBe(false);
++    req.flush([]);
++  });
++});
+diff --git a/day-13/quotes-web/src/app/auth/auth.interceptor.ts b/day-13/quotes-web/src/app/auth/auth.interceptor.ts
+new file mode 100644
+index 0000000..3f31eb1
+--- /dev/null
++++ b/day-13/quotes-web/src/app/auth/auth.interceptor.ts
+@@ -0,0 +1,17 @@
++import { HttpInterceptorFn } from '@angular/common/http';
++import { inject } from '@angular/core';
++
++import { AuthService } from './auth.service';
++
++function isApiRequest(url: string): boolean {
++  return url === '/api' || url.startsWith('/api/');
++}
++
++/** Adds `Authorization: Bearer <token>` to /api requests when a token exists. */
++export const authInterceptor: HttpInterceptorFn = (req, next) => {
++  const token = inject(AuthService).accessToken();
++  if (token === null || !isApiRequest(req.url)) {
++    return next(req);
++  }
++  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
++};
+diff --git a/day-13/quotes-web/src/app/auth/auth.service.ts b/day-13/quotes-web/src/app/auth/auth.service.ts
+new file mode 100644
+index 0000000..351ebe9
+--- /dev/null
++++ b/day-13/quotes-web/src/app/auth/auth.service.ts
+@@ -0,0 +1,52 @@
++import { HttpClient } from '@angular/common/http';
++import { Injectable, computed, inject, signal } from '@angular/core';
++import { Observable, map } from 'rxjs';
++
++interface LoginResponse {
++  access_token: string;
++  refresh_token: string;
++  expires_in: number;
++}
++
++function isLoginResponse(value: unknown): value is LoginResponse {
++  return (
++    typeof value === 'object' &&
++    value !== null &&
++    'access_token' in value &&
++    typeof value.access_token === 'string' &&
++    value.access_token.length > 0
++  );
++}
++
++/**
++ * Holds the access token in memory only: a signal, never localStorage or
++ * sessionStorage, so a page reload signs the user out. The token and the
++ * password are never logged.
++ */
++@Injectable({ providedIn: 'root' })
++export class AuthService {
++  private readonly http = inject(HttpClient);
++  private readonly token = signal<string | null>(null);
++  private readonly signedInEmail = signal<string | null>(null);
++
++  readonly accessToken = this.token.asReadonly();
++  readonly email = this.signedInEmail.asReadonly();
++  readonly isLoggedIn = computed(() => this.token() !== null);
++
++  login(email: string, password: string): Observable<void> {
++    return this.http.post<unknown>('/api/auth/login', { email, password }).pipe(
++      map((body) => {
++        if (!isLoginResponse(body)) {
++          throw new Error('The login response did not contain an access token.');
++        }
++        this.token.set(body.access_token);
++        this.signedInEmail.set(email);
++      }),
++    );
++  }
++
++  logout(): void {
++    this.token.set(null);
++    this.signedInEmail.set(null);
++  }
++}
+diff --git a/day-13/quotes-web/src/app/auth/login-form.component.css b/day-13/quotes-web/src/app/auth/login-form.component.css
+new file mode 100644
+index 0000000..53c9753
+--- /dev/null
++++ b/day-13/quotes-web/src/app/auth/login-form.component.css
+@@ -0,0 +1,55 @@
++.login,
++.signed-in {
++  border: 1px solid #ddd;
++  border-radius: 6px;
++  padding: 1rem;
++  margin-bottom: 1rem;
++}
++
++.signed-in {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 1rem;
++}
++
++.signed-in p {
++  margin: 0;
++}
++
++h2 {
++  margin: 0 0 0.75rem;
++  font-size: 1.1rem;
++}
++
++.field {
++  display: flex;
++  flex-direction: column;
++  gap: 0.25rem;
++  margin-bottom: 0.75rem;
++}
++
++input {
++  padding: 0.5rem;
++  font-size: 1rem;
++}
++
++input[aria-invalid='true'] {
++  border-color: #b00020;
++}
++
++.field-error,
++.form-error {
++  margin: 0;
++  color: #b00020;
++  font-size: 0.9rem;
++}
++
++.form-error {
++  margin-bottom: 0.75rem;
++}
++
++button {
++  padding: 0.5rem 1rem;
++  font-size: 1rem;
++}
+diff --git a/day-13/quotes-web/src/app/auth/login-form.component.html b/day-13/quotes-web/src/app/auth/login-form.component.html
+new file mode 100644
+index 0000000..3e09789
+--- /dev/null
++++ b/day-13/quotes-web/src/app/auth/login-form.component.html
+@@ -0,0 +1,54 @@
++@if (auth.isLoggedIn()) {
++  <div class="signed-in">
++    <p role="status">Signed in as {{ auth.email() }}.</p>
++    <button type="button" (click)="auth.logout()">Log out</button>
++  </div>
++} @else {
++  <form class="login" (submit)="onSubmit($event)" novalidate aria-labelledby="login-heading">
++    <h2 id="login-heading">Log in to add quotes</h2>
++
++    <div class="field">
++      <label for="login-email">Email</label>
++      <input
++        id="login-email"
++        type="email"
++        autocomplete="username"
++        [formField]="loginForm.email"
++        [attr.aria-invalid]="showError(loginForm.email) ? 'true' : null"
++        [attr.aria-describedby]="showError(loginForm.email) ? 'login-email-error' : null"
++      />
++      @if (showError(loginForm.email)) {
++        <p id="login-email-error" class="field-error" role="alert">{{ firstError(loginForm.email) }}</p>
++      }
++    </div>
++
++    <div class="field">
++      <label for="login-password">Password</label>
++      <input
++        id="login-password"
++        type="password"
++        autocomplete="current-password"
++        [formField]="loginForm.password"
++        [attr.aria-invalid]="showError(loginForm.password) ? 'true' : null"
++        [attr.aria-describedby]="showError(loginForm.password) ? 'login-password-error' : null"
++      />
++      @if (showError(loginForm.password)) {
++        <p id="login-password-error" class="field-error" role="alert">
++          {{ firstError(loginForm.password) }}
++        </p>
++      }
++    </div>
++
++    @if (formError(); as message) {
++      <p class="form-error" role="alert">{{ message }}</p>
++    }
++
++    <button
++      type="submit"
++      [disabled]="loginForm().submitting()"
++      [attr.aria-busy]="loginForm().submitting() ? 'true' : null"
++    >
++      {{ loginForm().submitting() ? 'Logging in…' : 'Log in' }}
++    </button>
++  </form>
++}
+diff --git a/day-13/quotes-web/src/app/auth/login-form.component.spec.ts b/day-13/quotes-web/src/app/auth/login-form.component.spec.ts
+new file mode 100644
+index 0000000..db04286
+--- /dev/null
++++ b/day-13/quotes-web/src/app/auth/login-form.component.spec.ts
+@@ -0,0 +1,77 @@
++import { provideHttpClient } from '@angular/common/http';
++import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++
++import { AuthService } from './auth.service';
++import { LoginFormComponent, WRONG_CREDENTIALS_MESSAGE } from './login-form.component';
++
++describe('LoginFormComponent', () => {
++  let fixture: ComponentFixture<LoginFormComponent>;
++  let http: HttpTestingController;
++  let root: HTMLElement;
++
++  beforeEach(async () => {
++    TestBed.configureTestingModule({
++      imports: [LoginFormComponent],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
++    });
++    http = TestBed.inject(HttpTestingController);
++    fixture = TestBed.createComponent(LoginFormComponent);
++    root = fixture.nativeElement as HTMLElement;
++    await fixture.whenStable();
++  });
++
++  afterEach(() => http.verify());
++
++  /** Lets the async submit handler finish (HTTP promise, then the form's submit promise), then renders. */
++  async function settle(): Promise<void> {
++    await new Promise<void>((resolve) => setTimeout(resolve));
++    await fixture.whenStable();
++  }
++
++  function input(id: string): HTMLInputElement {
++    const el = root.querySelector<HTMLInputElement>(`#${id}`);
++    if (!el) throw new Error(`${id} missing`);
++    return el;
++  }
++
++  async function fillAndSubmit(email: string, password: string): Promise<void> {
++    input('login-email').value = email;
++    input('login-email').dispatchEvent(new Event('input'));
++    input('login-password').value = password;
++    input('login-password').dispatchEvent(new Event('input'));
++    root.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
++    await fixture.whenStable();
++  }
++
++  it('posts the credentials and keeps the token in memory only', async () => {
++    const setItem = vi.spyOn(Storage.prototype, 'setItem');
++    await fillAndSubmit('ada@example.com', 'pw');
++
++    const req = http.expectOne('/api/auth/login');
++    expect(req.request.body).toEqual({ email: 'ada@example.com', password: 'pw' });
++    req.flush({ access_token: 'abc', refresh_token: 'r', expires_in: 3600 });
++    await settle();
++
++    const auth = TestBed.inject(AuthService);
++    expect(auth.accessToken()).toBe('abc');
++    expect(setItem).not.toHaveBeenCalled();
++    expect(root.textContent).toContain('Signed in as ada@example.com');
++    setItem.mockRestore();
++  });
++
++  it('shows a message for 401 and stays logged out', async () => {
++    await fillAndSubmit('ada@example.com', 'wrong');
++    http.expectOne('/api/auth/login').flush(null, { status: 401, statusText: 'Unauthorized' });
++    await settle();
++
++    expect(root.querySelector('.form-error')?.textContent?.trim()).toBe(WRONG_CREDENTIALS_MESSAGE);
++    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(false);
++  });
++
++  it('focuses the first empty field on submit', async () => {
++    await fillAndSubmit('', '');
++    expect(document.activeElement).toBe(input('login-email'));
++    http.expectNone('/api/auth/login');
++  });
++});
+diff --git a/day-13/quotes-web/src/app/auth/login-form.component.ts b/day-13/quotes-web/src/app/auth/login-form.component.ts
+new file mode 100644
+index 0000000..1a51dc9
+--- /dev/null
++++ b/day-13/quotes-web/src/app/auth/login-form.component.ts
+@@ -0,0 +1,67 @@
++import { HttpErrorResponse } from '@angular/common/http';
++import { Component, inject, signal } from '@angular/core';
++import { FieldTree, FormField, form, required, submit } from '@angular/forms/signals';
++import { firstValueFrom } from 'rxjs';
++
++import { describeApiError } from '../quotes/api-error';
++import { AuthService } from './auth.service';
++
++interface LoginModel {
++  email: string;
++  password: string;
++}
++
++export const WRONG_CREDENTIALS_MESSAGE = 'Wrong email or password.';
++
++@Component({
++  selector: 'app-login-form',
++  imports: [FormField],
++  templateUrl: './login-form.component.html',
++  styleUrl: './login-form.component.css',
++})
++export class LoginFormComponent {
++  readonly auth = inject(AuthService);
++
++  private readonly model = signal<LoginModel>({ email: '', password: '' });
++  readonly loginForm = form(this.model, (p) => {
++    required(p.email, { message: 'Enter your email.' });
++    required(p.password, { message: 'Enter your password.' });
++  });
++
++  readonly formError = signal<string | null>(null);
++
++  showError(field: FieldTree<string>): boolean {
++    return field().touched() && field().invalid();
++  }
++
++  firstError(field: FieldTree<string>): string {
++    return field().errors()[0]?.message ?? '';
++  }
++
++  async onSubmit(event: Event): Promise<void> {
++    event.preventDefault();
++    this.formError.set(null);
++    await submit(this.loginForm, {
++      action: async (f) => {
++        const { email, password } = f().value();
++        try {
++          await firstValueFrom(this.auth.login(email.trim(), password));
++          f().reset({ email: '', password: '' });
++        } catch (err: unknown) {
++          this.formError.set(
++            err instanceof HttpErrorResponse
++              ? err.status === 401
++                ? WRONG_CREDENTIALS_MESSAGE
++                : describeApiError(err)
++              : 'Could not sign in.',
++          );
++        }
++        return undefined;
++      },
++      onInvalid: (f) => {
++        const firstInvalid = [f.email, f.password].find((field) => field().invalid());
++        firstInvalid?.().focusBoundControl();
++      },
++    });
++  }
++}
+diff --git a/day-13/quotes-web/src/app/quotes/quote-create.component.css b/day-13/quotes-web/src/app/quotes/quote-create.component.css
+new file mode 100644
+index 0000000..a370cf9
+--- /dev/null
++++ b/day-13/quotes-web/src/app/quotes/quote-create.component.css
+@@ -0,0 +1,68 @@
++.create {
++  border: 1px solid #ddd;
++  border-radius: 6px;
++  padding: 1rem;
++  margin-bottom: 1.5rem;
++}
++
++h2 {
++  margin: 0 0 0.75rem;
++  font-size: 1.1rem;
++}
++
++.field {
++  display: flex;
++  flex-direction: column;
++  gap: 0.25rem;
++  margin-bottom: 0.75rem;
++}
++
++input,
++textarea {
++  padding: 0.5rem;
++  font: inherit;
++  font-size: 1rem;
++}
++
++input[aria-invalid='true'],
++textarea[aria-invalid='true'] {
++  border-color: #b00020;
++}
++
++.counter {
++  margin: 0;
++  align-self: flex-end;
++  font-size: 0.85rem;
++  color: #555;
++}
++
++.counter.over {
++  color: #b00020;
++}
++
++.field-error,
++.form-error {
++  margin: 0;
++  color: #b00020;
++  font-size: 0.9rem;
++}
++
++.form-error {
++  margin-bottom: 0.75rem;
++}
++
++.actions {
++  display: flex;
++  align-items: center;
++  gap: 1rem;
++}
++
++.actions button {
++  padding: 0.5rem 1rem;
++  font-size: 1rem;
++}
++
++.success {
++  margin: 0;
++  color: #1b5e20;
++}
+diff --git a/day-13/quotes-web/src/app/quotes/quote-create.component.html b/day-13/quotes-web/src/app/quotes/quote-create.component.html
+new file mode 100644
+index 0000000..f1bddb8
+--- /dev/null
++++ b/day-13/quotes-web/src/app/quotes/quote-create.component.html
+@@ -0,0 +1,64 @@
++<form
++  class="create"
++  (submit)="onSubmit($event)"
++  novalidate
++  aria-labelledby="create-heading"
++  [attr.aria-busy]="quoteForm().submitting() ? 'true' : null"
++>
++  <h2 id="create-heading">Add a quote</h2>
++
++  <div class="field">
++    <label for="quote-author">Author</label>
++    <input
++      id="quote-author"
++      type="text"
++      autocomplete="off"
++      [formField]="quoteForm.author"
++      [attr.aria-invalid]="showError(quoteForm.author) ? 'true' : null"
++      [attr.aria-describedby]="showError(quoteForm.author) ? 'quote-author-error' : null"
++    />
++    @if (showError(quoteForm.author)) {
++      <p id="quote-author-error" class="field-error" role="alert">{{ firstError(quoteForm.author) }}</p>
++    }
++  </div>
++
++  <div class="field">
++    <label for="quote-text">Text</label>
++    <textarea
++      id="quote-text"
++      rows="3"
++      [formField]="quoteForm.text"
++      [attr.aria-invalid]="showError(quoteForm.text) ? 'true' : null"
++      [attr.aria-describedby]="
++        showError(quoteForm.text) ? 'quote-text-error quote-text-count' : 'quote-text-count'
++      "
++    ></textarea>
++    <p
++      id="quote-text-count"
++      class="counter"
++      [class.over]="textLength() > textMax"
++    >{{ textLength() }}/{{ textMax }}</p>
++    @if (showError(quoteForm.text)) {
++      <p id="quote-text-error" class="field-error" role="alert">{{ firstError(quoteForm.text) }}</p>
++    }
++  </div>
++
++  @if (formError(); as message) {
++    <p class="form-error" role="alert">{{ message }}</p>
++  }
++
++  <div class="actions">
++    <button
++      type="submit"
++      [disabled]="quoteForm().submitting()"
++      [attr.aria-busy]="quoteForm().submitting() ? 'true' : null"
++    >
++      {{ quoteForm().submitting() ? 'Saving…' : 'Add quote' }}
++    </button>
++    <p class="success" role="status">
++      @if (lastCreated(); as q) {
++        Added quote {{ q.id }} by {{ q.author }}.
++      }
++    </p>
++  </div>
++</form>
+diff --git a/day-13/quotes-web/src/app/quotes/quote-create.component.spec.ts b/day-13/quotes-web/src/app/quotes/quote-create.component.spec.ts
+new file mode 100644
+index 0000000..7dc2603
+--- /dev/null
++++ b/day-13/quotes-web/src/app/quotes/quote-create.component.spec.ts
+@@ -0,0 +1,275 @@
++import { provideHttpClient, withInterceptors } from '@angular/common/http';
++import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++
++import { authInterceptor } from '../auth/auth.interceptor';
++import { AuthService } from '../auth/auth.service';
++import { UNREACHABLE_MESSAGE } from './api-error';
++import { Quote } from './quote';
++import { LOGIN_REQUIRED_MESSAGE, QuoteCreateComponent } from './quote-create.component';
++import { AUTHOR_MESSAGE, TEXT_MESSAGE } from './quote-validators';
++
++describe('QuoteCreateComponent', () => {
++  let fixture: ComponentFixture<QuoteCreateComponent>;
++  let http: HttpTestingController;
++  let root: HTMLElement;
++
++  beforeEach(async () => {
++    TestBed.configureTestingModule({
++      imports: [QuoteCreateComponent],
++      providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
++    });
++    http = TestBed.inject(HttpTestingController);
++    fixture = TestBed.createComponent(QuoteCreateComponent);
++    root = fixture.nativeElement as HTMLElement;
++    await fixture.whenStable();
++  });
++
++  afterEach(() => http.verify());
++
++  /** Lets the async submit handler finish (HTTP promise, then the form's submit promise), then renders. */
++  async function settle(): Promise<void> {
++    await new Promise<void>((resolve) => setTimeout(resolve));
++    await fixture.whenStable();
++  }
++
++  function authorInput(): HTMLInputElement {
++    const el = root.querySelector<HTMLInputElement>('#quote-author');
++    if (!el) throw new Error('author input missing');
++    return el;
++  }
++
++  function textInput(): HTMLTextAreaElement {
++    const el = root.querySelector<HTMLTextAreaElement>('#quote-text');
++    if (!el) throw new Error('text input missing');
++    return el;
++  }
++
++  function submitButton(): HTMLButtonElement {
++    const el = root.querySelector<HTMLButtonElement>('button[type="submit"]');
++    if (!el) throw new Error('submit button missing');
++    return el;
++  }
++
++  async function type(el: HTMLInputElement | HTMLTextAreaElement, value: string): Promise<void> {
++    el.value = value;
++    el.dispatchEvent(new Event('input'));
++    await fixture.whenStable();
++  }
++
++  async function blur(el: HTMLElement): Promise<void> {
++    el.dispatchEvent(new Event('blur'));
++    await fixture.whenStable();
++  }
++
++  async function clickSubmit(): Promise<void> {
++    submitButton().click();
++    await fixture.whenStable();
++  }
++
++  async function fillValid(): Promise<void> {
++    await type(authorInput(), '  Ada Lovelace ');
++    await type(textInput(), ' The engine weaves algebraic patterns. ');
++  }
++
++  function created(id: number): Quote {
++    return {
++      id,
++      author: 'Ada Lovelace',
++      text: 'The engine weaves algebraic patterns.',
++      createdAt: '2026-12-22T09:00:00.5',
++      isDeleted: false,
++      ownerId: 'user-1',
++    };
++  }
++
++  describe('labels and initial state', () => {
++    it('every input has a <label for> that matches its id', () => {
++      for (const id of ['quote-author', 'quote-text']) {
++        expect(root.querySelector(`label[for="${id}"]`)).not.toBeNull();
++        expect(root.querySelector(`#${id}`)).not.toBeNull();
++      }
++    });
++
++    it('is pristine with no errors shown and a 0/1000 counter', () => {
++      expect(root.querySelectorAll('[role="alert"]').length).toBe(0);
++      expect(authorInput().hasAttribute('aria-invalid')).toBe(false);
++      expect(root.querySelector('#quote-text-count')?.textContent?.trim()).toBe('0/1000');
++    });
++
++    it('counts trimmed text characters', async () => {
++      await type(textInput(), '  hello world  ');
++      expect(root.querySelector('#quote-text-count')?.textContent?.trim()).toBe('11/1000');
++    });
++  });
++
++  describe('aria wiring', () => {
++    it('after blur, an empty author gets aria-invalid and aria-describedby pointing at its visible error', async () => {
++      await blur(authorInput());
++
++      const input = authorInput();
++      expect(input.getAttribute('aria-invalid')).toBe('true');
++      const describedBy = input.getAttribute('aria-describedby');
++      expect(describedBy).toBe('quote-author-error');
++
++      const error = root.querySelector(`#${describedBy}`);
++      expect(error?.textContent?.trim()).toBe(AUTHOR_MESSAGE);
++      expect(error?.getAttribute('role')).toBe('alert');
++    });
++
++    it('whitespace-only text is invalid and described by its error and the counter', async () => {
++      await type(textInput(), '     ');
++      await blur(textInput());
++
++      const input = textInput();
++      expect(input.getAttribute('aria-invalid')).toBe('true');
++      const ids = (input.getAttribute('aria-describedby') ?? '').split(' ');
++      expect(ids).toContain('quote-text-error');
++      expect(ids).toContain('quote-text-count');
++      expect(root.querySelector('#quote-text-error')?.textContent?.trim()).toBe(TEXT_MESSAGE);
++    });
++
++    it('clears aria-invalid and aria-describedby once the value becomes valid', async () => {
++      await blur(authorInput());
++      await type(authorInput(), 'Ada');
++      expect(authorInput().hasAttribute('aria-invalid')).toBe(false);
++      expect(authorInput().hasAttribute('aria-describedby')).toBe(false);
++      expect(root.querySelector('#quote-author-error')).toBeNull();
++    });
++  });
++
++  describe('submit with invalid fields', () => {
++    it('moves focus to the first invalid field (author) and sends nothing', async () => {
++      textInput().focus();
++      await clickSubmit();
++
++      expect(document.activeElement).toBe(authorInput());
++      expect(root.querySelectorAll('.field-error').length).toBe(2);
++      http.expectNone('/api/quotes');
++    });
++
++    it('moves focus to text when only text is invalid', async () => {
++      await type(authorInput(), 'Ada');
++      await type(textInput(), 'a'.repeat(1001));
++      await clickSubmit();
++
++      expect(document.activeElement).toBe(textInput());
++      expect(root.querySelector('#quote-text-count')?.textContent?.trim()).toBe('1001/1000');
++      http.expectNone('/api/quotes');
++    });
++  });
++
++  describe('server responses', () => {
++    it('sends exactly { author, text } trimmed, disables the button while submitting, then resets and emits', async () => {
++      const emitted: Quote[] = [];
++      fixture.componentInstance.created.subscribe((q) => emitted.push(q));
++      await fillValid();
++      await clickSubmit();
++
++      const req = http.expectOne('/api/quotes');
++      expect(req.request.method).toBe('POST');
++      expect(req.request.body).toEqual({
++        author: 'Ada Lovelace',
++        text: 'The engine weaves algebraic patterns.',
++      });
++      expect(submitButton().disabled).toBe(true);
++      expect(submitButton().getAttribute('aria-busy')).toBe('true');
++
++      // A second submit while the first is in flight sends nothing.
++      await fixture.componentInstance.onSubmit(new Event('submit'));
++      http.expectNone('/api/quotes');
++
++      req.flush(created(41), { status: 201, statusText: 'Created' });
++      await settle();
++
++      expect(emitted.map((q) => q.id)).toEqual([41]);
++      expect(emitted[0].createdAt).toBe('2026-12-22T09:00:00.5Z');
++      expect(submitButton().disabled).toBe(false);
++      expect(authorInput().value).toBe('');
++      expect(textInput().value).toBe('');
++      expect(root.querySelectorAll('[role="alert"]').length).toBe(0);
++      expect(root.querySelector('[role="status"]')?.textContent).toContain('Added quote 41');
++    });
++
++    it('maps a 400 errors.text onto the text field and focuses it', async () => {
++      await fillValid();
++      await clickSubmit();
++
++      http.expectOne('/api/quotes').flush(
++        {
++          title: 'One or more validation errors occurred.',
++          status: 400,
++          errors: { text: ['text must be 1-1000 characters.'] },
++        },
++        { status: 400, statusText: 'Bad Request' },
++      );
++      await settle();
++
++      const input = textInput();
++      expect(input.getAttribute('aria-invalid')).toBe('true');
++      expect(input.getAttribute('aria-describedby')).toContain('quote-text-error');
++      expect(root.querySelector('#quote-text-error')?.textContent?.trim()).toBe(
++        'text must be 1-1000 characters.',
++      );
++      expect(authorInput().hasAttribute('aria-invalid')).toBe(false);
++      expect(document.activeElement).toBe(input);
++      expect(root.querySelector('.form-error')).toBeNull();
++    });
++
++    it('maps a 400 errors.author onto the author field', async () => {
++      await fillValid();
++      await clickSubmit();
++
++      http.expectOne('/api/quotes').flush(
++        { title: 'One or more validation errors occurred.', errors: { author: ['author must be 1-200 characters.'] } },
++        { status: 400, statusText: 'Bad Request' },
++      );
++      await settle();
++
++      expect(root.querySelector('#quote-author-error')?.textContent?.trim()).toBe(
++        'author must be 1-200 characters.',
++      );
++      expect(textInput().hasAttribute('aria-invalid')).toBe(false);
++    });
++
++    it('shows "Please log in" for 401 and drops the token', async () => {
++      const auth = TestBed.inject(AuthService);
++      auth.login('a@example.com', 'pw').subscribe();
++      http.expectOne('/api/auth/login').flush({ access_token: 'expired', refresh_token: 'r', expires_in: 1 });
++      expect(auth.isLoggedIn()).toBe(true);
++
++      await fillValid();
++      await clickSubmit();
++      http.expectOne('/api/quotes').flush(null, { status: 401, statusText: 'Unauthorized' });
++      await settle();
++
++      const alert = root.querySelector('.form-error');
++      expect(alert?.getAttribute('role')).toBe('alert');
++      expect(alert?.textContent).toContain('Please log in');
++      expect(alert?.textContent?.trim()).toBe(LOGIN_REQUIRED_MESSAGE);
++      expect(auth.isLoggedIn()).toBe(false);
++      expect(authorInput().value).toBe('  Ada Lovelace ');
++    });
++
++    it('shows "Please log in" for 403', async () => {
++      await fillValid();
++      await clickSubmit();
++      http.expectOne('/api/quotes').flush(
++        { title: 'Forbidden', status: 403 },
++        { status: 403, statusText: 'Forbidden' },
++      );
++      await settle();
++
++      expect(root.querySelector('.form-error')?.textContent?.trim()).toBe(LOGIN_REQUIRED_MESSAGE);
++    });
++
++    it('shows the unreachable message when the API is down behind the proxy', async () => {
++      await fillValid();
++      await clickSubmit();
++      http.expectOne('/api/quotes').flush('', { status: 500, statusText: 'Internal Server Error' });
++      await settle();
++
++      expect(root.querySelector('.form-error')?.textContent?.trim()).toBe(UNREACHABLE_MESSAGE);
++    });
++  });
++});
+diff --git a/day-13/quotes-web/src/app/quotes/quote-create.component.ts b/day-13/quotes-web/src/app/quotes/quote-create.component.ts
+new file mode 100644
+index 0000000..42ad444
+--- /dev/null
++++ b/day-13/quotes-web/src/app/quotes/quote-create.component.ts
+@@ -0,0 +1,138 @@
++import { HttpErrorResponse } from '@angular/common/http';
++import { Component, inject, output, signal } from '@angular/core';
++import {
++  FieldTree,
++  FormField,
++  TreeValidationResult,
++  ValidationError,
++  form,
++  submit,
++  validate,
++} from '@angular/forms/signals';
++import { firstValueFrom } from 'rxjs';
++
++import { AuthService } from '../auth/auth.service';
++import { describeApiError, readProblemDetails } from './api-error';
++import { NewQuote, Quote } from './quote';
++import { TEXT_MAX, authorError, textError } from './quote-validators';
++import { QuoteService } from './quote.service';
++
++export const LOGIN_REQUIRED_MESSAGE = 'Please log in to add a quote.';
++
++const EMPTY: NewQuote = { author: '', text: '' };
++
++@Component({
++  selector: 'app-quote-create',
++  imports: [FormField],
++  templateUrl: './quote-create.component.html',
++  styleUrl: './quote-create.component.css',
++})
++export class QuoteCreateComponent {
++  private readonly quoteService = inject(QuoteService);
++  private readonly auth = inject(AuthService);
++
++  /** Emits the quote the server created. */
++  readonly created = output<Quote>();
++
++  readonly textMax = TEXT_MAX;
++
++  private readonly model = signal<NewQuote>({ ...EMPTY });
++  readonly quoteForm = form(this.model, (p) => {
++    validate(p.author, ({ value }) => {
++      const message = authorError(value());
++      return message === null ? undefined : { kind: 'author', message };
++    });
++    validate(p.text, ({ value }) => {
++      const message = textError(value());
++      return message === null ? undefined : { kind: 'text', message };
++    });
++  });
++
++  /** Form-level problem: not logged in, API down, or an error with no field to attach to. */
++  readonly formError = signal<string | null>(null);
++  /** The last quote created, for the success message. */
++  readonly lastCreated = signal<Quote | null>(null);
++
++  textLength(): number {
++    return this.quoteForm.text().value().trim().length;
++  }
++
++  /** Errors show only after the field was blurred or the form submitted. */
++  showError(field: FieldTree<string>): boolean {
++    return field().touched() && field().invalid();
++  }
++
++  firstError(field: FieldTree<string>): string {
++    return field().errors()[0]?.message ?? '';
++  }
++
++  async onSubmit(event: Event): Promise<void> {
++    event.preventDefault();
++    this.formError.set(null);
++    this.lastCreated.set(null);
++
++    const ok = await submit(this.quoteForm, {
++      action: async (f) => this.send(f),
++      onInvalid: () => this.focusFirstInvalid(),
++    });
++
++    if (!ok) {
++      // Server-side field errors (400) are attached by now: focus the field.
++      this.focusFirstInvalid();
++    }
++  }
++
++  private async send(f: FieldTree<NewQuote>): Promise<TreeValidationResult> {
++    const { author, text } = f().value();
++    try {
++      const quote = await firstValueFrom(
++        this.quoteService.createQuote({ author: author.trim(), text: text.trim() }),
++      );
++      f().reset({ ...EMPTY });
++      this.lastCreated.set(quote);
++      this.created.emit(quote);
++      return undefined;
++    } catch (err: unknown) {
++      return this.mapError(err, f);
++    }
++  }
++
++  private mapError(err: unknown, f: FieldTree<NewQuote>): TreeValidationResult {
++    if (!(err instanceof HttpErrorResponse)) {
++      console.error(err);
++      this.formError.set('Something went wrong while saving the quote.');
++      return undefined;
++    }
++    if (err.status === 401 || err.status === 403) {
++      if (err.status === 401) {
++        this.auth.logout(); // token missing, invalid or expired
++      }
++      this.formError.set(LOGIN_REQUIRED_MESSAGE);
++      return undefined;
++    }
++    if (err.status === 400) {
++      const problem = readProblemDetails(err.error);
++      const fieldErrors: ValidationError.WithOptionalFieldTree[] = [];
++      const authorMessage = problem?.errors?.['author']?.[0];
++      const textMessage = problem?.errors?.['text']?.[0];
++      if (authorMessage) {
++        fieldErrors.push({ fieldTree: f.author, kind: 'server', message: authorMessage });
++      }
++      if (textMessage) {
++        fieldErrors.push({ fieldTree: f.text, kind: 'server', message: textMessage });
++      }
++      if (fieldErrors.length > 0) {
++        return fieldErrors;
++      }
++    }
++    this.formError.set(describeApiError(err));
++    return undefined;
++  }
++
++  private focusFirstInvalid(): void {
++    const firstInvalid = [this.quoteForm.author, this.quoteForm.text].find((field) =>
++      field().invalid(),
++    );
++    firstInvalid?.().focusBoundControl();
++  }
++}
+diff --git a/day-13/quotes-web/src/app/quotes/quote-list.component.html b/day-13/quotes-web/src/app/quotes/quote-list.component.html
+index 94a6e09..e8a0711 100644
+--- a/day-13/quotes-web/src/app/quotes/quote-list.component.html
++++ b/day-13/quotes-web/src/app/quotes/quote-list.component.html
+@@ -3,6 +3,9 @@
+ 
+   <div class="layout">
+     <div class="list">
++      <app-login-form />
++      <app-quote-create (created)="onCreated($event)" />
++
+       <label class="search">
+         <span>Search by author or text</span>
+         <input
+diff --git a/day-13/quotes-web/src/app/quotes/quote-list.component.ts b/day-13/quotes-web/src/app/quotes/quote-list.component.ts
+index 850c4cb..d5ddc82 100644
+--- a/day-13/quotes-web/src/app/quotes/quote-list.component.ts
++++ b/day-13/quotes-web/src/app/quotes/quote-list.component.ts
+@@ -3,14 +3,16 @@ import { HttpErrorResponse } from '@angular/common/http';
+ import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ 
++import { LoginFormComponent } from '../auth/login-form.component';
+ import { describeApiError } from './api-error';
+ import { Quote } from './quote';
++import { QuoteCreateComponent } from './quote-create.component';
+ import { QuoteDetailComponent } from './quote-detail.component';
+ import { QuoteService } from './quote.service';
+ 
+ @Component({
+   selector: 'app-quote-list',
+-  imports: [DatePipe, QuoteDetailComponent],
++  imports: [DatePipe, QuoteDetailComponent, LoginFormComponent, QuoteCreateComponent],
+   templateUrl: './quote-list.component.html',
+   styleUrl: './quote-list.component.css',
+ })
+@@ -47,6 +49,11 @@ export class QuoteListComponent {
+     this.selectedId.set(id);
+   }
+ 
++  /** A quote the user just created goes to the top of the list. */
++  onCreated(quote: Quote): void {
++    this.quotes.update((quotes) => [quote, ...quotes.filter((q) => q.id !== quote.id)]);
++  }
++
+   onSearch(event: Event): void {
+     this.search.set((event.target as HTMLInputElement).value);
+   }
+diff --git a/day-13/quotes-web/src/app/quotes/quote-validators.spec.ts b/day-13/quotes-web/src/app/quotes/quote-validators.spec.ts
+new file mode 100644
+index 0000000..acffe1b
+--- /dev/null
++++ b/day-13/quotes-web/src/app/quotes/quote-validators.spec.ts
+@@ -0,0 +1,46 @@
++import { AUTHOR_MESSAGE, TEXT_MESSAGE, authorError, textError } from './quote-validators';
++
++describe('textError (server rule: 1-1000 characters after trimming)', () => {
++  it.each([
++    ['empty', ''],
++    ['whitespace-only', '   \t\n  '],
++    ['1001 characters', 'a'.repeat(1001)],
++    ['1001 characters with padding', `  ${'a'.repeat(1001)}  `],
++  ])('rejects %s', (_label: string, value: string) => {
++    expect(textError(value)).toBe(TEXT_MESSAGE);
++  });
++
++  it.each([
++    ['1 character', 'a'],
++    ['1000 characters', 'a'.repeat(1000)],
++    ['1000 characters plus surrounding whitespace', `  ${'a'.repeat(1000)}\n`],
++  ])('accepts %s', (_label: string, value: string) => {
++    expect(textError(value)).toBeNull();
++  });
++
++  it('uses the same message as the server', () => {
++    expect(TEXT_MESSAGE).toBe('text must be 1-1000 characters.');
++  });
++});
++
++describe('authorError (server rule: 1-200 characters after trimming)', () => {
++  it.each([
++    ['empty', ''],
++    ['whitespace-only', '    '],
++    ['201 characters', 'a'.repeat(201)],
++  ])('rejects %s', (_label: string, value: string) => {
++    expect(authorError(value)).toBe(AUTHOR_MESSAGE);
++  });
++
++  it.each([
++    ['1 character', 'a'],
++    ['200 characters', 'a'.repeat(200)],
++    ['200 characters plus surrounding whitespace', ` ${'a'.repeat(200)} `],
++  ])('accepts %s', (_label: string, value: string) => {
++    expect(authorError(value)).toBeNull();
++  });
++
++  it('uses the same message as the server', () => {
++    expect(AUTHOR_MESSAGE).toBe('author must be 1-200 characters.');
++  });
++});
+diff --git a/day-13/quotes-web/src/app/quotes/quote-validators.ts b/day-13/quotes-web/src/app/quotes/quote-validators.ts
+new file mode 100644
+index 0000000..78e99b7
+--- /dev/null
++++ b/day-13/quotes-web/src/app/quotes/quote-validators.ts
+@@ -0,0 +1,21 @@
++/** Server rules for POST /api/quotes, checked after trimming (whitespace-only counts as empty). */
++export const TEXT_MAX = 1000;
++export const AUTHOR_MAX = 200;
++
++export const TEXT_MESSAGE = `text must be 1-${TEXT_MAX} characters.`;
++export const AUTHOR_MESSAGE = `author must be 1-${AUTHOR_MAX} characters.`;
++
++function lengthError(value: string, max: number, message: string): string | null {
++  const length = value.trim().length;
++  return length >= 1 && length <= max ? null : message;
++}
++
++/** Returns the server's message when text is invalid, otherwise null. */
++export function textError(value: string): string | null {
++  return lengthError(value, TEXT_MAX, TEXT_MESSAGE);
++}
++
++/** Returns the server's message when author is invalid, otherwise null. */
++export function authorError(value: string): string | null {
++  return lengthError(value, AUTHOR_MAX, AUTHOR_MESSAGE);
++}
+diff --git a/day-13/quotes-web/src/app/quotes/quote.service.ts b/day-13/quotes-web/src/app/quotes/quote.service.ts
+index 717828c..ad36e39 100644
+--- a/day-13/quotes-web/src/app/quotes/quote.service.ts
++++ b/day-13/quotes-web/src/app/quotes/quote.service.ts
+@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
+ import { Injectable, inject } from '@angular/core';
+ import { Observable, map } from 'rxjs';
+ 
+-import { Quote } from './quote';
++import { NewQuote, Quote } from './quote';
+ 
+ /** Matches a trailing UTC designator or numeric offset: Z, +05:30, -0800. */
+ const HAS_TIMEZONE = /(Z|[+-]\d{2}:?\d{2})$/i;
+@@ -33,4 +33,10 @@ export class QuoteService {
+   getQuote(id: number): Observable<Quote> {
+     return this.http.get<Quote>(`/api/quotes/${id}`).pipe(map(withUtcCreatedAt));
+   }
++
++  /** POST /api/quotes with exactly { author, text }; the server sets id, ownerId and createdAt. */
++  createQuote(quote: NewQuote): Observable<Quote> {
++    const body: NewQuote = { author: quote.author, text: quote.text };
++    return this.http.post<Quote>('/api/quotes', body).pipe(map(withUtcCreatedAt));
++  }
+ }
+diff --git a/day-13/quotes-web/src/app/quotes/quote.ts b/day-13/quotes-web/src/app/quotes/quote.ts
+index 28bf34f..f1d86b4 100644
+--- a/day-13/quotes-web/src/app/quotes/quote.ts
++++ b/day-13/quotes-web/src/app/quotes/quote.ts
+@@ -6,3 +6,6 @@ export interface Quote {
+   isDeleted: boolean;
+   ownerId: string;
+ }
++
++/** The only fields the client sends when creating a quote. */
++export type NewQuote = Pick<Quote, 'author' | 'text'>;
