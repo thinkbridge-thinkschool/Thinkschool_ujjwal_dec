@@ -24,6 +24,7 @@ import { QuotePreviewModalComponent } from '../quotes/quote-preview-modal.compon
 import { QuoteService } from '../quotes/quote.service';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { restoreFocus } from '../shared/focus-trap';
+import { LoadStateComponent, LoadStatus } from '../shared/load-state.component';
 
 export const DELETE_LOGIN_MESSAGE = 'Please log in to delete a quote.';
 export const DELETE_FORBIDDEN_MESSAGE = 'You are not allowed to delete this quote.';
@@ -55,7 +56,7 @@ type PageState =
 
 @Component({
   selector: 'app-home-page',
-  imports: [QuoteCardComponent, QuotePreviewModalComponent, ConfirmDialogComponent],
+  imports: [QuoteCardComponent, QuotePreviewModalComponent, ConfirmDialogComponent, LoadStateComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })
@@ -120,6 +121,18 @@ export class HomePageComponent {
     () => this.status() === 'loaded' && this.quotes().length === 0 && this.request().page > 1,
   );
 
+  /** What the results area shows: loading, an error, an empty message, or the grid. */
+  readonly viewStatus = computed<LoadStatus>(() => {
+    const status = this.status();
+    if (status !== 'loaded') return status;
+    return this.filtered().length === 0 ? 'empty' : 'ready';
+  });
+  readonly emptyText = computed(() => {
+    if (this.pastTheEnd()) return 'No more quotes.';
+    if (this.quotes().length === 0) return 'No quotes yet.';
+    return `No quotes on this page match "${this.search()}".`;
+  });
+
   constructor() {
     // switchMap drops (and HttpClient cancels) the previous page's request as
     // soon as the URL asks for another page, so an old response can never
@@ -130,6 +143,11 @@ export class HomePageComponent {
         takeUntilDestroyed(),
       )
       .subscribe((state) => this.apply(state));
+  }
+
+  /** Loads the current page again (Try again, and after a delete). */
+  reload(): void {
+    this.reloads.update((n) => n + 1);
   }
 
   goTo(page: number): void {
@@ -202,7 +220,7 @@ export class HomePageComponent {
     this.actionStatus.set(result.status);
     this.actionError.set(result.error);
     if (result.reload) {
-      this.reloads.update((n) => n + 1);
+      this.reload();
     }
     // After a reload the card is gone, so focus the heading instead.
     this.focusAfterRender(result.reload ? null : this.deleteReturnFocus);

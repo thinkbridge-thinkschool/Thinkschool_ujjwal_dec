@@ -1,10 +1,12 @@
-<aside class="detail" aria-live="polite">
+<aside class="detail" aria-live="polite" [attr.aria-busy]="loading() ? 'true' : null">
   @if (quoteId() === null) {
     <p class="state">Select a quote to see its details.</p>
-  } @else if (loading()) {
-    <p class="state">Loading quote {{ quoteId() }}…</p>
-  } @else if (error(); as message) {
-    <p class="state error" role="alert">{{ message }}</p>
+  } @else if (status() !== 'ready') {
+    <app-load-state
+      [status]="status()"
+      [loadingText]="'Loading quote ' + quoteId() + '…'"
+      [errorText]="error() ?? ''"
+    />
   } @else if (quote(); as q) {
     <blockquote>{{ q.text }}</blockquote>
     <dl>
