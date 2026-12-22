@@ -1,1 +1,25 @@
-<app-quote-list />
+<header class="site-header">
+  <h1 class="brand"><a routerLink="/">Quotes</a></h1>
+  <nav aria-label="Main">
+    <ul>
+      <li>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="homeActive" ariaCurrentWhenActive="page">Home</a>
+      </li>
+      <li>
+        <a routerLink="/quotes/new" routerLinkActive="active" ariaCurrentWhenActive="page">Add quote</a>
+      </li>
+      <li>
+        @if (auth.isLoggedIn()) {
+          <span class="who">{{ auth.email() }}</span>
+          <button type="button" (click)="logout()">Log out</button>
+        } @else {
+          <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Log in</a>
+        }
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <router-outlet />
+</main>

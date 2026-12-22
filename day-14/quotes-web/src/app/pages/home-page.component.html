@@ -1,0 +1,33 @@
+<section class="page">
+  <h2 id="home-heading" tabindex="-1">All quotes</h2>
+
+  <label class="search">
+    <span>Search this page by author or text</span>
+    <input type="search" placeholder="e.g. Twain" [value]="search()" (input)="onSearch($event)" />
+  </label>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state">Loading quotes…</p>
+    }
+    @case ('error') {
+      <p class="state error" role="alert">{{ errorMessage() }}</p>
+    }
+    @case ('loaded') {
+      @if (quotes().length === 0) {
+        <p class="state">No quotes yet.</p>
+      } @else if (filtered().length === 0) {
+        <p class="state">No quotes on this page match "{{ search() }}".</p>
+      } @else {
+        <ul class="list">
+          @for (q of filtered(); track q.id) {
+            <li>
+              <a [routerLink]="['/quotes', q.id]">{{ q.text }}</a>
+              <span class="meta">{{ q.author }} · {{ q.createdAt | date: 'medium' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>

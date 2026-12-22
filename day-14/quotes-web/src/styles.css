@@ -1,1 +1,17 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles: page layout shared by every routed page. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+  background: #fafafa;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.page.narrow {
+  max-width: 720px;
+}
