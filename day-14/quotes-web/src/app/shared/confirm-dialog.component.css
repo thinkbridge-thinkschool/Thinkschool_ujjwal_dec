@@ -4,64 +4,89 @@
   z-index: 110;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: var(--space-4);
+  animation: confirm-in 180ms var(--ease);
 }
 
 .backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(15 23 42 / 0.6);
+  background: rgb(43 33 24 / 0.45);
+  backdrop-filter: blur(3px);
 }
 
+/* A small card with a clear destructive action. */
 .dialog {
   position: relative;
   width: min(100%, 26rem);
-  padding: 1.5rem;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-top: 3px solid var(--danger);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-3);
 }
 
 h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.2rem;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
 }
 
 p {
-  margin: 0 0 1.25rem;
-  color: #374151;
+  margin: 0 0 var(--space-5);
+  color: var(--muted);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 button {
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) 18px;
   font: inherit;
-  border-radius: 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
 }
 
 .cancel {
-  background: #fff;
-  border: 1px solid #9ca3af;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+}
+
+.cancel:hover {
+  border-color: var(--ink);
 }
 
 .confirm {
   color: #fff;
-  background: #b91c1c;
-  border: 1px solid #b91c1c;
+  background: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.confirm:hover {
+  background: #8a1d15;
 }
 
 button[aria-disabled='true'] {
   cursor: progress;
-  opacity: 0.75;
+  opacity: 0.7;
 }
 
-button:focus-visible {
-  outline: 3px solid #4f46e5;
-  outline-offset: 2px;
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
 }

@@ -1,29 +1,38 @@
+/* Masthead: serif title, small-caps nav, a thin rule underneath. */
 .site-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding: 0.75rem 1rem;
-  background: #1e1b4b;
-  color: #fff;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-5) max(var(--space-4), calc((100% - 1200px) / 2 + var(--space-4))) var(--space-4);
+  background: var(--paper);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .brand {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .brand a {
-  color: inherit;
+  color: var(--ink);
   text-decoration: none;
+}
+
+.brand a::after {
+  content: '.';
+  color: var(--accent);
 }
 
 nav ul {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
+  gap: var(--space-2) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -32,40 +41,61 @@ nav ul {
 nav li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
+}
+
+nav a,
+nav button {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-weight: 500;
 }
 
 nav a {
-  color: #e0e7ff;
+  padding: var(--space-1) 0;
+  color: var(--muted);
   text-decoration: none;
-  padding: 0.25rem 0.125rem;
-  border-bottom: 2px solid transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+nav a:hover {
+  color: var(--ink);
 }
 
 nav a.active {
-  color: #fff;
-  border-bottom-color: #a5b4fc;
-}
-
-nav a:focus-visible,
-nav button:focus-visible,
-.brand a:focus-visible {
-  outline: 2px solid #fbbf24;
-  outline-offset: 2px;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .who {
-  color: #c7d2fe;
-  font-size: 0.85rem;
+  max-width: 14rem;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 nav button {
-  padding: 0.25rem 0.75rem;
-  font: inherit;
-  font-size: 0.9rem;
-  color: #1e1b4b;
-  background: #e0e7ff;
-  border: 0;
-  border-radius: 4px;
+  padding: 2px var(--space-3);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
   cursor: pointer;
+}
+
+nav button:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 480px) {
+  .who {
+    display: none;
+  }
 }

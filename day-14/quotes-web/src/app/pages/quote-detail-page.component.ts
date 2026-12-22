@@ -8,9 +8,20 @@ import { LoadStateComponent } from '../shared/load-state.component';
 @Component({
   selector: 'app-quote-detail-page',
   imports: [RouterLink, QuoteDetailComponent, LoadStateComponent],
+  styles: `
+    h2 {
+      margin: var(--space-4) 0 var(--space-5);
+      font-size: var(--text-2xl);
+    }
+
+    .back {
+      margin: 0;
+      font-size: var(--text-sm);
+    }
+  `,
   template: `
     <section class="page narrow">
-      <p><a routerLink="/">← All quotes</a></p>
+      <p class="back"><a routerLink="/">← All quotes</a></p>
       <h2>Quote {{ id() }}</h2>
       @if (quoteId(); as quoteId) {
         <app-quote-detail [quoteId]="quoteId" />

@@ -1,5 +1,9 @@
 <section class="page">
-  <h2 #heading id="home-heading" tabindex="-1">All quotes</h2>
+  <header class="hero">
+    <p class="eyebrow">All quotes</p>
+    <h2 #heading id="home-heading" tabindex="-1">Words worth keeping</h2>
+    <p class="subtitle">A small library of lines that are worth reading twice.</p>
+  </header>
 
   @if (actionError(); as message) {
     <p class="action-error" role="alert">{{ message }}</p>
@@ -23,6 +27,7 @@
 
   <div class="results" [attr.aria-busy]="status() === 'loading' ? 'true' : null">
     <app-load-state
+      class="skeleton-loading"
       [status]="viewStatus()"
       loadingText="Loading quotes…"
       [errorText]="errorMessage()"
@@ -30,6 +35,19 @@
       [retryable]="true"
       (retry)="reload()"
     />
+    @if (status() === 'loading') {
+      <ul class="skeleton-grid" aria-hidden="true">
+        @for (slot of [1, 2, 3, 4, 5, 6]; track slot) {
+          <li class="skeleton-card">
+            <span class="bone mark"></span>
+            <span class="bone line"></span>
+            <span class="bone line"></span>
+            <span class="bone line short"></span>
+            <span class="bone meta"></span>
+          </li>
+        }
+      </ul>
+    }
     @if (viewStatus() === 'ready') {
       <ul class="grid" aria-label="Quotes on this page">
         @for (q of filtered(); track q.id) {

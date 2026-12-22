@@ -9,85 +9,126 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
   transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
+    transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
 }
 
-/* Shimmer: a light band that sweeps across the card on hover. */
+/* A large decorative opening quotation mark. */
+.card::before {
+  content: '\201C';
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-4);
+  font-family: var(--font-serif);
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* Shimmer: a soft band of light that sweeps across once on hover. */
 .card::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.65) 50%, transparent 70%);
-  transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 251 243 / 0.8) 50%, transparent 65%);
+  transform: translateX(-110%);
   pointer-events: none;
 }
 
-.card:hover,
-.card:focus-within {
+.card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgb(30 27 75 / 0.12);
+  box-shadow: var(--shadow-2);
 }
 
 .card:hover::after {
-  animation: shimmer 900ms ease-out;
+  animation: shimmer 700ms var(--ease);
 }
 
 @keyframes shimmer {
   to {
-    transform: translateX(120%);
+    transform: translateX(110%);
+  }
+}
+
+/* Keyboard focus: an accent ring around the whole card. */
+.card:has(.open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+@supports not selector(:has(*)) {
+  .open:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
   }
 }
 
 .open {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-5);
   width: 100%;
-  padding: 1rem;
+  padding: var(--space-7) var(--space-5) var(--space-5);
   font: inherit;
   color: inherit;
   text-align: left;
   background: none;
   border: 0;
-  border-radius: 10px;
   cursor: pointer;
 }
 
-.open:focus-visible {
-  outline: 3px solid #4f46e5;
-  outline-offset: -3px;
-}
-
-/* Long quotes are clamped to 4 lines; the preview shows the full text. */
+/* Quote text in the serif face, clamped to 5 lines. */
 .text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
   overflow: hidden;
-  font-size: 1.05rem;
-  line-height: 1.45;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .meta {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-  color: #555;
-  font-size: 0.85rem;
+  gap: var(--space-1) var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-sm);
 }
 
 .author {
   font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+.author::before {
+  content: '\2014\00a0';
+  color: var(--accent);
+}
+
+time {
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -95,8 +136,7 @@
     transition: none;
   }
 
-  .card:hover,
-  .card:focus-within {
+  .card:hover {
     transform: none;
   }
 

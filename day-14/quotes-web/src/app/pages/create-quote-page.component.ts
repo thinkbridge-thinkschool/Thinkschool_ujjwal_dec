@@ -1,5 +1,5 @@
 import { Component, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { Quote } from '../quotes/quote';
 import { QuoteCreateReactiveComponent } from '../quotes/quote-create-reactive.component';
@@ -8,18 +8,23 @@ import { QuoteCreateComponent } from '../quotes/quote-create.component';
 /** /quotes/new (Signal Forms) and /quotes/new/reactive (Reactive Forms), chosen by route data. */
 @Component({
   selector: 'app-create-quote-page',
-  imports: [RouterLink, QuoteCreateComponent, QuoteCreateReactiveComponent],
+  imports: [RouterLink, RouterLinkActive, QuoteCreateComponent, QuoteCreateReactiveComponent],
   template: `
     <section class="page narrow">
-      <p class="variant">
-        @if (variant() === 'reactive') {
-          Reactive Forms version ·
-          <a routerLink="/quotes/new">Use the Signal Forms version</a>
-        } @else {
-          Signal Forms version ·
-          <a routerLink="/quotes/new/reactive">Use the Reactive Forms version</a>
-        }
-      </p>
+      <nav class="form-switch" aria-label="Form version">
+        <a
+          routerLink="/quotes/new"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >Signal Forms</a>
+        <a
+          routerLink="/quotes/new/reactive"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >Reactive Forms</a>
+      </nav>
 
       @if (variant() === 'reactive') {
         <app-quote-create-reactive (created)="lastCreated.set($event)" />
@@ -36,9 +41,46 @@ import { QuoteCreateComponent } from '../quotes/quote-create.component';
     </section>
   `,
   styles: `
-    .variant {
-      color: #555;
-      font-size: 0.9rem;
+    /* Segmented switch between the two create-form versions. */
+    .form-switch {
+      display: flex;
+      width: fit-content;
+      margin: 0 auto var(--space-5);
+      padding: var(--space-1);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-1);
+    }
+
+    .form-switch a {
+      padding: var(--space-2) var(--space-4);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+      border-radius: var(--radius-pill);
+      transition:
+        color 150ms var(--ease),
+        background-color 150ms var(--ease);
+    }
+
+    .form-switch a:hover {
+      color: var(--ink);
+    }
+
+    .form-switch a.active {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .form-switch a:focus-visible {
+      outline-offset: 2px;
+    }
+
+    .next {
+      text-align: center;
     }
   `,
 })

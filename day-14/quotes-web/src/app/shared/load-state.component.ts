@@ -34,21 +34,23 @@ export type LoadStatus = 'loading' | 'error' | 'empty' | 'ready';
   `,
   styles: `
     .state {
-      margin: 1rem 0;
-      color: #555;
+      margin: var(--space-6) auto;
+      color: var(--muted);
+      text-align: center;
     }
 
     .loading {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      justify-content: center;
+      gap: var(--space-2);
     }
 
     .spinner {
       width: 1rem;
       height: 1rem;
-      border: 2px solid #c7d2fe;
-      border-top-color: #4f46e5;
+      border: 2px solid var(--hairline);
+      border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin 800ms linear infinite;
     }
@@ -59,28 +61,71 @@ export type LoadStatus = 'loading' | 'error' | 'empty' | 'ready';
       }
     }
 
+    /* Empty and error states: centred, friendly, set in the serif face. */
+    .empty,
+    .error {
+      max-width: 32rem;
+      padding: var(--space-6) var(--space-5);
+      font-family: var(--font-serif);
+      font-size: var(--text-xl);
+      line-height: 1.4;
+      background: var(--surface);
+      border: 1px dashed var(--hairline-strong);
+      border-radius: var(--radius);
+    }
+
+    .empty::before {
+      content: '\\201C';
+      display: block;
+      font-size: 3.5rem;
+      line-height: 0.8;
+      color: var(--accent);
+      opacity: 0.35;
+    }
+
     .error {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      gap: 0.75rem;
-      color: #b00020;
+      gap: var(--space-4);
+      color: var(--danger);
     }
 
     .error p {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
       margin: 0;
     }
 
+    .error p::before {
+      content: '';
+      flex: none;
+      width: 20px;
+      height: 20px;
+      margin-top: 0.25em;
+      background: var(--icon-alert) center / contain no-repeat;
+    }
+
     button {
-      padding: 0.35rem 0.9rem;
-      font: inherit;
+      padding: var(--space-2) 18px;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-pill);
       cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--ink);
     }
 
     @media (prefers-reduced-motion: reduce) {
       .spinner {
         animation: none;
-        border-top-color: #c7d2fe;
       }
     }
   `,

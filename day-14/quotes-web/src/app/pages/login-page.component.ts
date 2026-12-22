@@ -9,7 +9,8 @@ import { safeReturnUrl } from '../auth/return-url';
   selector: 'app-login-page',
   imports: [LoginFormComponent],
   template: `
-    <section class="page narrow">
+    <section class="page login-page">
+      <p class="login-brand" aria-hidden="true">Quotes</p>
       @if (returnUrl()) {
         <p class="hint" role="status">Please log in to continue.</p>
       }
@@ -17,8 +18,30 @@ import { safeReturnUrl } from '../auth/return-url';
     </section>
   `,
   styles: `
+    .login-page {
+      max-width: 28rem;
+      padding-top: var(--space-7);
+    }
+
+    .login-brand {
+      margin: 0 0 var(--space-5);
+      font-family: var(--font-serif);
+      font-size: var(--text-hero);
+      font-weight: 600;
+      line-height: 1;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+
+    .login-brand::after {
+      content: '.';
+      color: var(--accent);
+    }
+
     .hint {
-      color: #555;
+      margin: 0 0 var(--space-4);
+      text-align: center;
+      color: var(--muted);
     }
   `,
 })
