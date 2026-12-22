@@ -2,17 +2,53 @@ h2:focus {
   outline: none;
 }
 
-.search {
+.toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  max-width: 28rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
   margin-bottom: 1rem;
 }
 
-.search input {
+.search,
+.size {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.search {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+
+.search input,
+.size select {
   padding: 0.5rem;
   font-size: 1rem;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.pager button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.pager button:disabled {
+  cursor: not-allowed;
+}
+
+.page-number {
+  min-width: 5rem;
+  text-align: center;
 }
 
 .state {

@@ -1,10 +1,20 @@
 <section class="page">
   <h2 id="home-heading" tabindex="-1">All quotes</h2>
 
-  <label class="search">
-    <span>Search this page by author or text</span>
-    <input type="search" placeholder="e.g. Twain" [value]="search()" (input)="onSearch($event)" />
-  </label>
+  <div class="toolbar">
+    <label class="search">
+      <span>Search this page by author or text</span>
+      <input type="search" placeholder="e.g. Twain" [value]="search()" (input)="onSearch($event)" />
+    </label>
+    <label class="size">
+      <span>Quotes per page</span>
+      <select (change)="onSizeChange($event)">
+        @for (option of pageSizes; track option) {
+          <option [value]="option" [selected]="option === request().size">{{ option }}</option>
+        }
+      </select>
+    </label>
+  </div>
 
   @switch (status()) {
     @case ('loading') {
@@ -14,7 +24,9 @@
       <p class="state error" role="alert">{{ errorMessage() }}</p>
     }
     @case ('loaded') {
-      @if (quotes().length === 0) {
+      @if (pastTheEnd()) {
+        <p class="state">No more quotes.</p>
+      } @else if (quotes().length === 0) {
         <p class="state">No quotes yet.</p>
       } @else if (filtered().length === 0) {
         <p class="state">No quotes on this page match "{{ search() }}".</p>
@@ -29,6 +41,14 @@
       }
     }
   }
+
+  <nav class="pager" aria-label="Pagination">
+    <button type="button" (click)="goTo(request().page - 1)" [disabled]="request().page <= 1">
+      ← Previous
+    </button>
+    <span class="page-number" aria-live="polite">Page {{ request().page }}</span>
+    <button type="button" (click)="goTo(request().page + 1)" [disabled]="!hasNext()">Next →</button>
+  </nav>
 
   @if (preview(); as q) {
     <app-quote-preview-modal
