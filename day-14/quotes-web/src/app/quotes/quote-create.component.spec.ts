@@ -1,0 +1,288 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { authInterceptor } from '../auth/auth.interceptor';
+import { AuthService } from '../auth/auth.service';
+import { UNREACHABLE_MESSAGE } from './api-error';
+import { Quote } from './quote';
+import {
+  LOGIN_REQUIRED_MESSAGE,
+  NOT_ALLOWED_MESSAGE,
+  QuoteCreateComponent,
+} from './quote-create.component';
+import { AUTHOR_MESSAGE, TEXT_MESSAGE } from './quote-validators';
+
+describe('QuoteCreateComponent', () => {
+  let fixture: ComponentFixture<QuoteCreateComponent>;
+  let http: HttpTestingController;
+  let root: HTMLElement;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [QuoteCreateComponent],
+      providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(QuoteCreateComponent);
+    root = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  });
+
+  afterEach(() => http.verify());
+
+  /** Lets the async submit handler finish (HTTP promise, then the form's submit promise), then renders. */
+  async function settle(): Promise<void> {
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+  }
+
+  function authorInput(): HTMLInputElement {
+    const el = root.querySelector<HTMLInputElement>('#quote-author');
+    if (!el) throw new Error('author input missing');
+    return el;
+  }
+
+  function textInput(): HTMLTextAreaElement {
+    const el = root.querySelector<HTMLTextAreaElement>('#quote-text');
+    if (!el) throw new Error('text input missing');
+    return el;
+  }
+
+  function submitButton(): HTMLButtonElement {
+    const el = root.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!el) throw new Error('submit button missing');
+    return el;
+  }
+
+  async function type(el: HTMLInputElement | HTMLTextAreaElement, value: string): Promise<void> {
+    el.value = value;
+    el.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  async function blur(el: HTMLElement): Promise<void> {
+    el.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+  }
+
+  async function clickSubmit(): Promise<void> {
+    submitButton().click();
+    await fixture.whenStable();
+  }
+
+  async function fillValid(): Promise<void> {
+    await type(authorInput(), '  Ada Lovelace ');
+    await type(textInput(), ' The engine weaves algebraic patterns. ');
+  }
+
+  function created(id: number): Quote {
+    return {
+      id,
+      author: 'Ada Lovelace',
+      text: 'The engine weaves algebraic patterns.',
+      createdAt: '2026-12-22T09:00:00.5',
+      isDeleted: false,
+      ownerId: 'user-1',
+    };
+  }
+
+  describe('labels and initial state', () => {
+    it('every input has a <label for> that matches its id', () => {
+      for (const id of ['quote-author', 'quote-text']) {
+        expect(root.querySelector(`label[for="${id}"]`)).not.toBeNull();
+        expect(root.querySelector(`#${id}`)).not.toBeNull();
+      }
+    });
+
+    it('is pristine with no errors shown and a 0/1000 counter', () => {
+      expect(root.querySelectorAll('[role="alert"]').length).toBe(0);
+      expect(authorInput().hasAttribute('aria-invalid')).toBe(false);
+      expect(root.querySelector('#quote-text-count')?.textContent?.trim()).toBe('0/1000');
+    });
+
+    it('counts trimmed text characters', async () => {
+      await type(textInput(), '  hello world  ');
+      expect(root.querySelector('#quote-text-count')?.textContent?.trim()).toBe('11/1000');
+    });
+  });
+
+  describe('aria wiring', () => {
+    it('after blur, an empty author gets aria-invalid and aria-describedby pointing at its visible error', async () => {
+      await blur(authorInput());
+
+      const input = authorInput();
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      const describedBy = input.getAttribute('aria-describedby');
+      expect(describedBy).toBe('quote-author-error');
+
+      const error = root.querySelector(`#${describedBy}`);
+      expect(error?.textContent?.trim()).toBe(AUTHOR_MESSAGE);
+      expect(error?.getAttribute('role')).toBe('alert');
+    });
+
+    it('whitespace-only text is invalid and described by its error and the counter', async () => {
+      await type(textInput(), '     ');
+      await blur(textInput());
+
+      const input = textInput();
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      const ids = (input.getAttribute('aria-describedby') ?? '').split(' ');
+      expect(ids).toContain('quote-text-error');
+      expect(ids).toContain('quote-text-count');
+      expect(root.querySelector('#quote-text-error')?.textContent?.trim()).toBe(TEXT_MESSAGE);
+    });
+
+    it('clears aria-invalid and aria-describedby once the value becomes valid', async () => {
+      await blur(authorInput());
+      await type(authorInput(), 'Ada');
+      expect(authorInput().hasAttribute('aria-invalid')).toBe(false);
+      expect(authorInput().hasAttribute('aria-describedby')).toBe(false);
+      expect(root.querySelector('#quote-author-error')).toBeNull();
+    });
+  });
+
+  describe('submit with invalid fields', () => {
+    it('moves focus to the first invalid field (author) and sends nothing', async () => {
+      textInput().focus();
+      await clickSubmit();
+
+      expect(document.activeElement).toBe(authorInput());
+      expect(root.querySelectorAll('.field-error').length).toBe(2);
+      http.expectNone('/api/quotes');
+    });
+
+    it('moves focus to text when only text is invalid', async () => {
+      await type(authorInput(), 'Ada');
+      await type(textInput(), 'a'.repeat(1001));
+      await clickSubmit();
+
+      expect(document.activeElement).toBe(textInput());
+      expect(root.querySelector('#quote-text-count')?.textContent?.trim()).toBe('1001/1000');
+      http.expectNone('/api/quotes');
+    });
+  });
+
+  describe('server responses', () => {
+    it('sends exactly { author, text } trimmed, disables the button while submitting, then resets and emits', async () => {
+      const emitted: Quote[] = [];
+      fixture.componentInstance.created.subscribe((q) => emitted.push(q));
+      await fillValid();
+      await clickSubmit();
+
+      const req = http.expectOne('/api/quotes');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        author: 'Ada Lovelace',
+        text: 'The engine weaves algebraic patterns.',
+      });
+      expect(submitButton().disabled).toBe(true);
+      expect(submitButton().getAttribute('aria-busy')).toBe('true');
+
+      // A second submit while the first is in flight sends nothing.
+      await fixture.componentInstance.onSubmit(new Event('submit'));
+      http.expectNone('/api/quotes');
+
+      req.flush(created(41), { status: 201, statusText: 'Created' });
+      await settle();
+
+      expect(emitted.map((q) => q.id)).toEqual([41]);
+      expect(emitted[0].createdAt).toBe('2026-12-22T09:00:00.5Z');
+      expect(submitButton().disabled).toBe(false);
+      expect(authorInput().value).toBe('');
+      expect(textInput().value).toBe('');
+      expect(root.querySelectorAll('[role="alert"]').length).toBe(0);
+      expect(root.querySelector('[role="status"]')?.textContent).toContain('Added quote 41');
+    });
+
+    it('maps a 400 errors.text onto the text field and focuses it', async () => {
+      await fillValid();
+      await clickSubmit();
+
+      http.expectOne('/api/quotes').flush(
+        {
+          title: 'One or more validation errors occurred.',
+          status: 400,
+          errors: { text: ['text must be 1-1000 characters.'] },
+        },
+        { status: 400, statusText: 'Bad Request' },
+      );
+      await settle();
+
+      const input = textInput();
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(input.getAttribute('aria-describedby')).toContain('quote-text-error');
+      expect(root.querySelector('#quote-text-error')?.textContent?.trim()).toBe(
+        'text must be 1-1000 characters.',
+      );
+      expect(authorInput().hasAttribute('aria-invalid')).toBe(false);
+      expect(document.activeElement).toBe(input);
+      expect(root.querySelector('.form-error')).toBeNull();
+    });
+
+    it('maps a 400 errors.author onto the author field', async () => {
+      await fillValid();
+      await clickSubmit();
+
+      http.expectOne('/api/quotes').flush(
+        { title: 'One or more validation errors occurred.', errors: { author: ['author must be 1-200 characters.'] } },
+        { status: 400, statusText: 'Bad Request' },
+      );
+      await settle();
+
+      expect(root.querySelector('#quote-author-error')?.textContent?.trim()).toBe(
+        'author must be 1-200 characters.',
+      );
+      expect(textInput().hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it('shows "Please log in" for 401 and drops the token', async () => {
+      const auth = TestBed.inject(AuthService);
+      auth.login('a@example.com', 'pw').subscribe();
+      http.expectOne('/api/auth/login').flush({ access_token: 'expired', refresh_token: 'r', expires_in: 1 });
+      expect(auth.isLoggedIn()).toBe(true);
+
+      await fillValid();
+      await clickSubmit();
+      http.expectOne('/api/quotes').flush(null, { status: 401, statusText: 'Unauthorized' });
+      await settle();
+
+      const alert = root.querySelector('.form-error');
+      expect(alert?.getAttribute('role')).toBe('alert');
+      expect(alert?.textContent).toContain('Please log in');
+      expect(alert?.textContent?.trim()).toBe(LOGIN_REQUIRED_MESSAGE);
+      expect(auth.isLoggedIn()).toBe(false);
+      expect(authorInput().value).toBe('  Ada Lovelace ');
+    });
+
+    it('shows "not allowed" for 403 and keeps the token', async () => {
+      const auth = TestBed.inject(AuthService);
+      auth.login('a@example.com', 'pw').subscribe();
+      http.expectOne('/api/auth/login').flush({ access_token: 'no-scope', refresh_token: 'r', expires_in: 3600 });
+
+      await fillValid();
+      await clickSubmit();
+      http.expectOne('/api/quotes').flush(
+        { title: 'Forbidden', status: 403 },
+        { status: 403, statusText: 'Forbidden' },
+      );
+      await settle();
+
+      const alert = root.querySelector('.form-error');
+      expect(alert?.getAttribute('role')).toBe('alert');
+      expect(alert?.textContent?.trim()).toBe(NOT_ALLOWED_MESSAGE);
+      expect(alert?.textContent).not.toContain('Please log in');
+      expect(auth.isLoggedIn()).toBe(true);
+      expect(auth.accessToken()).toBe('no-scope');
+    });
+
+    it('shows the unreachable message when the API is down behind the proxy', async () => {
+      await fillValid();
+      await clickSubmit();
+      http.expectOne('/api/quotes').flush('', { status: 500, statusText: 'Internal Server Error' });
+      await settle();
+
+      expect(root.querySelector('.form-error')?.textContent?.trim()).toBe(UNREACHABLE_MESSAGE);
+    });
+  });
+});

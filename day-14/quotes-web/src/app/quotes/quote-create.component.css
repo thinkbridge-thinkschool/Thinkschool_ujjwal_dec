@@ -1,0 +1,68 @@
+.create {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+input,
+textarea {
+  padding: 0.5rem;
+  font: inherit;
+  font-size: 1rem;
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: #b00020;
+}
+
+.counter {
+  margin: 0;
+  align-self: flex-end;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.counter.over {
+  color: #b00020;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: #b00020;
+  font-size: 0.9rem;
+}
+
+.form-error {
+  margin-bottom: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.actions button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+}
+
+.success {
+  margin: 0;
+  color: #1b5e20;
+}
