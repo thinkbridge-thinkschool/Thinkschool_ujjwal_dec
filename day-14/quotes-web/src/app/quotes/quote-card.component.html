@@ -1,0 +1,17 @@
+<article class="card">
+  <button
+    #openButton
+    type="button"
+    class="open"
+    (click)="open()"
+    (keydown.enter)="onKey($event)"
+    (keydown.space)="onKey($event)"
+  >
+    <span class="text">{{ quote().text }}</span>
+    <span class="meta">
+      <span class="author">{{ quote().author }}</span>
+      <time [attr.datetime]="quote().createdAt">{{ quote().createdAt | date: 'mediumDate' }}</time>
+    </span>
+  </button>
+  <ng-content select="[cardActions]" />
+</article>

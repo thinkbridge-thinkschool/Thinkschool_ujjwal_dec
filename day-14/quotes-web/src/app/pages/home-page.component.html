@@ -21,12 +21,8 @@
       } @else {
         <ul class="grid" aria-label="Quotes on this page">
           @for (q of filtered(); track q.id) {
-            <li class="card">
-              <a class="text" [routerLink]="['/quotes', q.id]">{{ q.text }}</a>
-              <p class="meta">
-                <span class="author">{{ q.author }}</span>
-                <time [attr.datetime]="q.createdAt">{{ q.createdAt | date: 'mediumDate' }}</time>
-              </p>
+            <li>
+              <app-quote-card [quote]="q" (opened)="openQuote(q)" />
             </li>
           }
         </ul>

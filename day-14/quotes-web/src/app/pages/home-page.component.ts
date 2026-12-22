@@ -1,22 +1,23 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { describeApiError } from '../quotes/api-error';
 import { Quote } from '../quotes/quote';
+import { QuoteCardComponent } from '../quotes/quote-card.component';
 import { QuoteService } from '../quotes/quote.service';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, RouterLink],
+  imports: [QuoteCardComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })
 export class HomePageComponent {
   private readonly quoteService = inject(QuoteService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   readonly quotes = signal<Quote[]>([]);
   readonly search = signal('');
@@ -47,6 +48,10 @@ export class HomePageComponent {
           this.status.set('error');
         },
       });
+  }
+
+  openQuote(quote: Quote): void {
+    void this.router.navigate(['/quotes', quote.id]);
   }
 
   onSearch(event: Event): void {
