@@ -19,11 +19,14 @@
       } @else if (filtered().length === 0) {
         <p class="state">No quotes on this page match "{{ search() }}".</p>
       } @else {
-        <ul class="list">
+        <ul class="grid" aria-label="Quotes on this page">
           @for (q of filtered(); track q.id) {
-            <li>
-              <a [routerLink]="['/quotes', q.id]">{{ q.text }}</a>
-              <span class="meta">{{ q.author }} · {{ q.createdAt | date: 'medium' }}</span>
+            <li class="card">
+              <a class="text" [routerLink]="['/quotes', q.id]">{{ q.text }}</a>
+              <p class="meta">
+                <span class="author">{{ q.author }}</span>
+                <time [attr.datetime]="q.createdAt">{{ q.createdAt | date: 'mediumDate' }}</time>
+              </p>
             </li>
           }
         </ul>
