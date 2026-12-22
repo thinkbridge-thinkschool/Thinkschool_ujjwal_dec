@@ -5,7 +5,7 @@
   aria-labelledby="create-heading"
   [attr.aria-busy]="quoteForm().submitting() ? 'true' : null"
 >
-  <h2 id="create-heading">Add a quote</h2>
+  <h2 id="create-heading">Add a quote (Signal Forms)</h2>
 
   <div class="field">
     <label for="quote-author">Author</label>
@@ -61,4 +61,11 @@
       }
     </p>
   </div>
+
+  <!-- Signal Forms has no pristine() flag: it is shown as !dirty(). -->
+  <p class="form-state" data-testid="form-state">
+    pristine: {{ !quoteForm().dirty() }} · dirty: {{ quoteForm().dirty() }} · touched:
+    {{ quoteForm().touched() }} · valid: {{ quoteForm().valid() }} · submitting:
+    {{ quoteForm().submitting() }}
+  </p>
 </form>

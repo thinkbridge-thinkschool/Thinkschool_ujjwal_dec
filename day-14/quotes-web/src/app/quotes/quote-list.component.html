@@ -5,6 +5,7 @@
     <div class="list">
       <app-login-form />
       <app-quote-create (created)="onCreated($event)" />
+      <app-quote-create-reactive (created)="onCreated($event)" />
 
       <label class="search">
         <span>Search by author or text</span>

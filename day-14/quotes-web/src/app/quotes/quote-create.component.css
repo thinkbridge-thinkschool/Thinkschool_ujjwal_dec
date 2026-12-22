@@ -66,3 +66,11 @@ textarea[aria-invalid='true'] {
   margin: 0;
   color: #1b5e20;
 }
+
+/* Read-only live state line under each form (Signal Forms and Reactive Forms share this file). */
+.form-state {
+  margin: 0.75rem 0 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: #555;
+}

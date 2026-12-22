@@ -55,6 +55,10 @@ describe('QuoteCreateComponent', () => {
     return el;
   }
 
+  function stateLine(): string {
+    return (root.querySelector('[data-testid="form-state"]')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }
+
   async function type(el: HTMLInputElement | HTMLTextAreaElement, value: string): Promise<void> {
     el.value = value;
     el.dispatchEvent(new Event('input'));
@@ -104,6 +108,27 @@ describe('QuoteCreateComponent', () => {
     it('counts trimmed text characters', async () => {
       await type(textInput(), '  hello world  ');
       expect(root.querySelector('#quote-text-count')?.textContent?.trim()).toBe('11/1000');
+    });
+
+    it('the state line follows dirty, touched, valid and submitting', async () => {
+      expect(stateLine()).toBe(
+        'pristine: true · dirty: false · touched: false · valid: false · submitting: false',
+      );
+      await type(authorInput(), 'Ada');
+      expect(stateLine()).toContain('pristine: false · dirty: true · touched: false');
+      await blur(authorInput());
+      expect(stateLine()).toContain('touched: true · valid: false');
+      await type(textInput(), 'Hello');
+      expect(stateLine()).toContain('valid: true · submitting: false');
+
+      await clickSubmit();
+      const req = http.expectOne('/api/quotes');
+      expect(stateLine()).toContain('submitting: true');
+      req.flush(created(7), { status: 201, statusText: 'Created' });
+      await settle();
+      expect(stateLine()).toBe(
+        'pristine: true · dirty: false · touched: false · valid: false · submitting: false',
+      );
     });
   });
 
@@ -218,6 +243,33 @@ describe('QuoteCreateComponent', () => {
       expect(authorInput().hasAttribute('aria-invalid')).toBe(false);
       expect(document.activeElement).toBe(input);
       expect(root.querySelector('.form-error')).toBeNull();
+    });
+
+    it('a 400 text error clears when Text is edited, and a second submit sends a new POST', async () => {
+      await fillValid();
+      await clickSubmit();
+
+      http.expectOne('/api/quotes').flush(
+        {
+          title: 'One or more validation errors occurred.',
+          status: 400,
+          errors: { text: ['text must be 1-1000 characters.'] },
+        },
+        { status: 400, statusText: 'Bad Request' },
+      );
+      await settle();
+      expect(textInput().getAttribute('aria-invalid')).toBe('true');
+
+      await type(textInput(), 'An edited quote.');
+      expect(textInput().hasAttribute('aria-invalid')).toBe(false);
+      expect(root.querySelector('#quote-text-error')).toBeNull();
+
+      await clickSubmit();
+      const req = http.expectOne('/api/quotes');
+      expect(req.request.body).toEqual({ author: 'Ada Lovelace', text: 'An edited quote.' });
+      req.flush(created(42), { status: 201, statusText: 'Created' });
+      await settle();
+      expect(root.querySelector('[role="status"]')?.textContent).toContain('Added quote 42');
     });
 
     it('maps a 400 errors.author onto the author field', async () => {

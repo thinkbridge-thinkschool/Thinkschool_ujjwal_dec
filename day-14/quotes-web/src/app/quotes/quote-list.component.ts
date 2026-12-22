@@ -6,13 +6,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoginFormComponent } from '../auth/login-form.component';
 import { describeApiError } from './api-error';
 import { Quote } from './quote';
+import { QuoteCreateReactiveComponent } from './quote-create-reactive.component';
 import { QuoteCreateComponent } from './quote-create.component';
 import { QuoteDetailComponent } from './quote-detail.component';
 import { QuoteService } from './quote.service';
 
 @Component({
   selector: 'app-quote-list',
-  imports: [DatePipe, QuoteDetailComponent, LoginFormComponent, QuoteCreateComponent],
+  imports: [
+    DatePipe,
+    QuoteDetailComponent,
+    LoginFormComponent,
+    QuoteCreateComponent,
+    QuoteCreateReactiveComponent,
+  ],
   templateUrl: './quote-list.component.html',
   styleUrl: './quote-list.component.css',
 })
