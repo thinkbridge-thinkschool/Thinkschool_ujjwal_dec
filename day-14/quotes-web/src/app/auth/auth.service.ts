@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
+import { readJwtSubject } from './jwt';
+
 interface LoginResponse {
   access_token: string;
   refresh_token: string;
@@ -32,6 +34,11 @@ export class AuthService {
   readonly accessToken = this.token.asReadonly();
   readonly email = this.signedInEmail.asReadonly();
   readonly isLoggedIn = computed(() => this.token() !== null);
+  /** The JWT `sub` claim (the user id quotes store as ownerId), or null. For showing/hiding UI only. */
+  readonly userId = computed(() => {
+    const token = this.token();
+    return token === null ? null : readJwtSubject(token);
+  });
 
   login(email: string, password: string): Observable<void> {
     return this.http.post<unknown>('/api/auth/login', { email, password }).pipe(

@@ -86,3 +86,40 @@ h2:focus {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.action-error {
+  color: #b00020;
+}
+
+.action-status:empty {
+  display: none;
+}
+
+.action-status {
+  color: #166534;
+}
+
+.delete {
+  align-self: flex-end;
+  margin: 0 1rem 1rem;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #b91c1c;
+  background: #fff;
+  border: 1px solid #b91c1c;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.delete.on-dark {
+  margin: 0;
+  color: #fff;
+  background: rgb(0 0 0 / 0.25);
+  border-color: rgb(255 255 255 / 0.7);
+}
+
+.delete:focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 2px;
+}

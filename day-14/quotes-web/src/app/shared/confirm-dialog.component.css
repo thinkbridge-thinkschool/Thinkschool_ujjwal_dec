@@ -1,0 +1,67 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(15 23 42 / 0.6);
+}
+
+.dialog {
+  position: relative;
+  width: min(100%, 26rem);
+  padding: 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0 0 1.25rem;
+  color: #374151;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cancel {
+  background: #fff;
+  border: 1px solid #9ca3af;
+}
+
+.confirm {
+  color: #fff;
+  background: #b91c1c;
+  border: 1px solid #b91c1c;
+}
+
+button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+button:focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 2px;
+}

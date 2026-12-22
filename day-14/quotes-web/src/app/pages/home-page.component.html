@@ -1,5 +1,10 @@
 <section class="page">
-  <h2 id="home-heading" tabindex="-1">All quotes</h2>
+  <h2 #heading id="home-heading" tabindex="-1">All quotes</h2>
+
+  @if (actionError(); as message) {
+    <p class="action-error" role="alert">{{ message }}</p>
+  }
+  <p class="action-status" role="status">{{ actionStatus() }}</p>
 
   <div class="toolbar">
     <label class="search">
@@ -34,7 +39,20 @@
         <ul class="grid" aria-label="Quotes on this page">
           @for (q of filtered(); track q.id) {
             <li>
-              <app-quote-card [quote]="q" (opened)="openPreview(q, $event)" />
+              <app-quote-card [quote]="q" (opened)="openPreview(q, $event)">
+                @if (canDelete(q)) {
+                  <button
+                    #deleteButton
+                    cardActions
+                    type="button"
+                    class="delete"
+                    [attr.aria-label]="'Delete quote by ' + q.author"
+                    (click)="askDelete(q, deleteButton)"
+                  >
+                    Delete
+                  </button>
+                }
+              </app-quote-card>
             </li>
           }
         </ul>
@@ -56,6 +74,22 @@
       [quote]="q"
       [returnFocusTo]="opener()"
       (closed)="closePreview()"
+    >
+      @if (canDelete(q)) {
+        <button type="button" class="delete on-dark" (click)="askDeleteFromPreview(q)">Delete</button>
+      }
+    </app-quote-preview-modal>
+  }
+
+  @if (pendingDelete(); as q) {
+    <app-confirm-dialog
+      title="Delete this quote?"
+      [message]="'The quote by ' + q.author + ' will be deleted.'"
+      confirmLabel="Delete"
+      busyLabel="Deleting…"
+      [busy]="deleting()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
     />
   }
 </section>

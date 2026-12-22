@@ -1,14 +1,33 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { AuthService } from '../auth/auth.service';
 import { describeApiError } from '../quotes/api-error';
 import { Quote } from '../quotes/quote';
 import { QuoteCardComponent } from '../quotes/quote-card.component';
+import { NOT_FOUND_MESSAGE } from '../quotes/quote-detail.component';
 import { QuotePreviewModalComponent } from '../quotes/quote-preview-modal.component';
 import { QuoteService } from '../quotes/quote.service';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
+import { restoreFocus } from '../shared/focus-trap';
+
+export const DELETE_LOGIN_MESSAGE = 'Please log in to delete a quote.';
+export const DELETE_FORBIDDEN_MESSAGE = 'You are not allowed to delete this quote.';
+export const DELETED_MESSAGE = 'Quote deleted.';
 
 export const PAGE_SIZES: readonly number[] = [10, 20, 50];
 export const DEFAULT_PAGE_SIZE = 20;
@@ -36,7 +55,7 @@ type PageState =
 
 @Component({
   selector: 'app-home-page',
-  imports: [QuoteCardComponent, QuotePreviewModalComponent],
+  imports: [QuoteCardComponent, QuotePreviewModalComponent, ConfirmDialogComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })
@@ -44,6 +63,9 @@ export class HomePageComponent {
   private readonly quoteService = inject(QuoteService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  readonly auth = inject(AuthService);
 
   /** ?page= and ?size= from the URL. */
   readonly page = input<string>();
@@ -55,6 +77,10 @@ export class HomePageComponent {
     { equal: (a, b) => a.page === b.page && a.size === b.size },
   );
 
+  /** Bumped to load the current page again (after a delete). */
+  private readonly reloads = signal(0);
+  private readonly load = computed(() => ({ request: this.request(), reload: this.reloads() }));
+
   readonly quotes = signal<Quote[]>([]);
   readonly search = signal('');
   readonly status = signal<'loading' | 'loaded' | 'error'>('loading');
@@ -63,6 +89,15 @@ export class HomePageComponent {
   /** The quote shown in the preview modal, and the card button that opened it. */
   readonly preview = signal<Quote | null>(null);
   readonly opener = signal<HTMLElement | null>(null);
+
+  /** The quote waiting for delete confirmation, and the result of the last delete. */
+  readonly pendingDelete = signal<Quote | null>(null);
+  readonly deleting = signal(false);
+  readonly actionError = signal<string | null>(null);
+  readonly actionStatus = signal<string | null>(null);
+  private deleteReturnFocus: HTMLElement | null = null;
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   /** Client-side search over the quotes on the current page only. */
   readonly filtered = computed(() => {
@@ -89,21 +124,23 @@ export class HomePageComponent {
     // switchMap drops (and HttpClient cancels) the previous page's request as
     // soon as the URL asks for another page, so an old response can never
     // overwrite a newer one.
-    toObservable(this.request)
+    toObservable(this.load)
       .pipe(
-        switchMap((request) => this.fetch(request)),
+        switchMap(({ request }) => this.fetch(request)),
         takeUntilDestroyed(),
       )
       .subscribe((state) => this.apply(state));
   }
 
   goTo(page: number): void {
+    this.clearActionMessages();
     this.navigate({ page, size: this.request().size });
   }
 
   /** A new page size starts again from page 1. */
   onSizeChange(event: Event): void {
     if (event.target instanceof HTMLSelectElement) {
+      this.clearActionMessages();
       this.navigate({ page: 1, size: parseSize(event.target.value) });
     }
   }
@@ -115,6 +152,96 @@ export class HomePageComponent {
 
   closePreview(): void {
     this.preview.set(null);
+  }
+
+  /**
+   * Shows Delete only on the signed-in user's own quotes. This is UX only:
+   * the server checks ownership again and answers 403 otherwise.
+   */
+  canDelete(quote: Quote): boolean {
+    const userId = this.auth.userId();
+    return userId !== null && userId === quote.ownerId;
+  }
+
+  askDelete(quote: Quote, returnFocusTo: HTMLElement | null): void {
+    this.clearActionMessages();
+    this.deleteReturnFocus = returnFocusTo;
+    this.pendingDelete.set(quote);
+  }
+
+  /** From the preview: close it, then confirm; focus later goes back to the card. */
+  askDeleteFromPreview(quote: Quote): void {
+    const card = this.opener();
+    this.preview.set(null);
+    this.askDelete(quote, card);
+  }
+
+  cancelDelete(): void {
+    this.pendingDelete.set(null);
+    this.focusAfterRender(this.deleteReturnFocus);
+  }
+
+  confirmDelete(): void {
+    const quote = this.pendingDelete();
+    if (quote === null || this.deleting()) {
+      return;
+    }
+    this.deleting.set(true);
+    this.quoteService
+      .deleteQuote(quote.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.finishDelete({ status: DELETED_MESSAGE, error: null, reload: true }),
+        error: (err: unknown) => this.finishDelete(this.deleteFailure(err)),
+      });
+  }
+
+  private finishDelete(result: { status: string | null; error: string | null; reload: boolean }): void {
+    this.deleting.set(false);
+    this.pendingDelete.set(null);
+    this.actionStatus.set(result.status);
+    this.actionError.set(result.error);
+    if (result.reload) {
+      this.reloads.update((n) => n + 1);
+    }
+    // After a reload the card is gone, so focus the heading instead.
+    this.focusAfterRender(result.reload ? null : this.deleteReturnFocus);
+  }
+
+  private deleteFailure(err: unknown): { status: null; error: string; reload: boolean } {
+    if (!(err instanceof HttpErrorResponse)) {
+      console.error(err);
+      return { status: null, error: 'Something went wrong while deleting the quote.', reload: false };
+    }
+    switch (err.status) {
+      case 401:
+        this.auth.logout(); // token missing, invalid or expired
+        return { status: null, error: DELETE_LOGIN_MESSAGE, reload: false };
+      case 403:
+        return { status: null, error: DELETE_FORBIDDEN_MESSAGE, reload: false };
+      case 404:
+        // Already gone (perhaps deleted in another tab): refresh the page.
+        return { status: null, error: NOT_FOUND_MESSAGE, reload: true };
+      default:
+        return { status: null, error: describeApiError(err), reload: false };
+    }
+  }
+
+  /** Waits for the DOM to update, then focuses `target`, or the heading if it is gone. */
+  private focusAfterRender(target: HTMLElement | null): void {
+    afterNextRender(
+      () => {
+        if (!restoreFocus(target)) {
+          this.heading().nativeElement.focus();
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private clearActionMessages(): void {
+    this.actionError.set(null);
+    this.actionStatus.set(null);
   }
 
   private navigate(request: PageRequest): void {
