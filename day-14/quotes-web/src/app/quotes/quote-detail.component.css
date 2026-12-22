@@ -1,35 +1,40 @@
 .detail {
   position: sticky;
-  top: 1rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 1rem;
+  top: var(--space-4);
+  padding: var(--space-6) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
 }
 
 .state {
   margin: 0;
-  color: #555;
-}
-
-.error {
-  color: #b00020;
+  color: var(--muted);
 }
 
 blockquote {
-  margin: 0 0 1rem;
-  font-size: 1.2rem;
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 dl {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1rem;
+  gap: var(--space-2) var(--space-4);
   margin: 0;
-  font-size: 0.9rem;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-sm);
 }
 
 dt {
-  color: #555;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--muted);
 }
 
 dd {

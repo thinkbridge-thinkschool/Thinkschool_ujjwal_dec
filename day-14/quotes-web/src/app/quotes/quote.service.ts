@@ -39,4 +39,9 @@ export class QuoteService {
     const body: NewQuote = { author: quote.author, text: quote.text };
     return this.http.post<Quote>('/api/quotes', body).pipe(map(withUtcCreatedAt));
   }
+
+  /** DELETE /api/quotes/{id}: soft delete, owner only (checked by the server). 204 on success. */
+  deleteQuote(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/quotes/${id}`);
+  }
 }

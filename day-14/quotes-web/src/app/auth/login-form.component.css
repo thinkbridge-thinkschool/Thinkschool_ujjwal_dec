@@ -1,55 +1,58 @@
 .login,
 .signed-in {
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 1rem;
-  margin-bottom: 1rem;
+  padding: var(--space-6) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
 }
 
 .signed-in {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .signed-in p {
   margin: 0;
 }
 
+/* Log out: a secondary, outlined button. */
+.signed-in button {
+  padding: var(--space-2) 18px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.signed-in button:hover {
+  border-color: var(--ink);
+}
+
 h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.1rem;
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xl);
+  text-align: center;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 0.75rem;
-}
-
-input {
-  padding: 0.5rem;
-  font-size: 1rem;
-}
-
-input[aria-invalid='true'] {
-  border-color: #b00020;
-}
-
-.field-error,
-.form-error {
-  margin: 0;
-  color: #b00020;
-  font-size: 0.9rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
 }
 
 .form-error {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-4);
 }
 
-button {
-  padding: 0.5rem 1rem;
-  font-size: 1rem;
+button[type='submit'] {
+  width: 100%;
 }

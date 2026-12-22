@@ -1,9 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { LoadStateComponent, LoadStatus } from '../shared/load-state.component';
 import { describeApiError } from './api-error';
 import { Quote } from './quote';
 import { QuoteService } from './quote.service';
@@ -18,7 +19,7 @@ type DetailState =
 
 @Component({
   selector: 'app-quote-detail',
-  imports: [DatePipe],
+  imports: [DatePipe, LoadStateComponent],
   templateUrl: './quote-detail.component.html',
   styleUrl: './quote-detail.component.css',
 })
@@ -31,6 +32,10 @@ export class QuoteDetailComponent {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly quote = signal<Quote | null>(null);
+
+  readonly status = computed<LoadStatus>(() =>
+    this.loading() ? 'loading' : this.error() !== null ? 'error' : 'ready',
+  );
 
   constructor() {
     // switchMap unsubscribes from the previous id's request as soon as a new id
