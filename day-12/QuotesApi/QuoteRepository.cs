@@ -5,7 +5,7 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
 {
     public async Task<IReadOnlyList<Quote>> GetPageAsync(int page, int size, CancellationToken ct) =>
         await db.Quotes.AsNoTracking()
-            .OrderBy(q => q.Id)
+            .OrderByDescending(q => q.Id)
             .Skip((page - 1) * size).Take(size)
             .ToListAsync(ct);
 
