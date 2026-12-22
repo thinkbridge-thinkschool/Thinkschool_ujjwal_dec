@@ -20,7 +20,7 @@ public class QuoteEndpointsTests(SqlServerFixture sql)
     }
 
     [Fact]
-    public async Task GetList_TwoQuotesPageSizeOne_ReturnsFirstQuoteOnly()
+    public async Task GetList_TwoQuotesPageSizeOne_ReturnsNewestQuoteOnly()
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var writer = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
@@ -32,7 +32,7 @@ public class QuoteEndpointsTests(SqlServerFixture sql)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var quotes = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("First", Assert.Single(quotes.EnumerateArray()).GetProperty("text").GetString());
+        Assert.Equal("Second", Assert.Single(quotes.EnumerateArray()).GetProperty("text").GetString());
     }
 
     [Fact]
