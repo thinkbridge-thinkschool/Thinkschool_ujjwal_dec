@@ -22,11 +22,20 @@
         <ul class="grid" aria-label="Quotes on this page">
           @for (q of filtered(); track q.id) {
             <li>
-              <app-quote-card [quote]="q" (opened)="openQuote(q)" />
+              <app-quote-card [quote]="q" (opened)="openPreview(q, $event)" />
             </li>
           }
         </ul>
       }
     }
+  }
+
+  @if (preview(); as q) {
+    <app-quote-preview-modal
+      animate.leave="leaving"
+      [quote]="q"
+      [returnFocusTo]="opener()"
+      (closed)="closePreview()"
+    />
   }
 </section>

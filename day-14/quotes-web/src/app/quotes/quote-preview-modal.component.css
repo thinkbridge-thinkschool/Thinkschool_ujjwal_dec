@@ -1,0 +1,113 @@
+/* The host is the full-screen layer; `leaving` is added by animate.leave while it closes. */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  animation: modal-fade-in 200ms ease-out;
+}
+
+:host(.leaving) {
+  animation: modal-fade-out 160ms ease-in forwards;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(15 23 42 / 0.6);
+}
+
+.dialog {
+  position: relative;
+  width: min(100%, 52rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1.5rem, 6vw, 4rem) 1.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  animation: modal-pop-in 220ms ease-out;
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #fff;
+  background: rgb(255 255 255 / 0.15);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.close:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+.banner {
+  margin: 0;
+}
+
+blockquote {
+  margin: 0 0 1.5rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.4rem, 3.2vw, 2.25rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+figcaption {
+  font-size: 1.15rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.actions:not(:empty) {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  :host(.leaving),
+  .dialog {
+    animation: none;
+  }
+}
