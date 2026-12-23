@@ -1,0 +1,107 @@
+<section class="page">
+  <header class="hero">
+    <p class="eyebrow">All quotes</p>
+    <h2 #heading id="home-heading" tabindex="-1">Words worth keeping</h2>
+    <p class="subtitle">A small library of lines that are worth reading twice.</p>
+  </header>
+
+  @if (actionError(); as message) {
+    <p class="action-error" role="alert">{{ message }}</p>
+  }
+  <p class="action-status" role="status">{{ actionStatus() }}</p>
+
+  <div class="toolbar">
+    <label class="search">
+      <span>Search this page by author or text</span>
+      <input type="search" placeholder="e.g. Twain" [value]="search()" (input)="onSearch($event)" />
+    </label>
+    <label class="size">
+      <span>Quotes per page</span>
+      <select (change)="onSizeChange($event)">
+        @for (option of pageSizes; track option) {
+          <option [value]="option" [selected]="option === request().size">{{ option }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="results" [attr.aria-busy]="status() === 'loading' ? 'true' : null">
+    <app-load-state
+      class="skeleton-loading"
+      [status]="viewStatus()"
+      loadingText="Loading quotes…"
+      [errorText]="errorMessage()"
+      [emptyText]="emptyText()"
+      [retryable]="true"
+      (retry)="reload()"
+    />
+    @if (status() === 'loading') {
+      <ul class="skeleton-grid" aria-hidden="true">
+        @for (slot of [1, 2, 3, 4, 5, 6]; track slot) {
+          <li class="skeleton-card">
+            <span class="bone mark"></span>
+            <span class="bone line"></span>
+            <span class="bone line"></span>
+            <span class="bone line short"></span>
+            <span class="bone meta"></span>
+          </li>
+        }
+      </ul>
+    }
+    @if (viewStatus() === 'ready') {
+      <ul class="grid" aria-label="Quotes on this page">
+        @for (q of filtered(); track q.id) {
+          <li>
+            <app-quote-card [quote]="q" (opened)="openPreview(q, $event)">
+              @if (canDelete(q)) {
+                <button
+                  #deleteButton
+                  cardActions
+                  type="button"
+                  class="delete"
+                  [attr.aria-label]="'Delete quote by ' + q.author"
+                  (click)="askDelete(q, deleteButton)"
+                >
+                  Delete
+                </button>
+              }
+            </app-quote-card>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <button type="button" (click)="goTo(request().page - 1)" [disabled]="request().page <= 1">
+      ← Previous
+    </button>
+    <span class="page-number" aria-live="polite">Page {{ request().page }}</span>
+    <button type="button" (click)="goTo(request().page + 1)" [disabled]="!hasNext()">Next →</button>
+  </nav>
+
+  @if (preview(); as q) {
+    <app-quote-preview-modal
+      animate.leave="leaving"
+      [quote]="q"
+      [returnFocusTo]="opener()"
+      (closed)="closePreview()"
+    >
+      @if (canDelete(q)) {
+        <button type="button" class="delete on-dark" (click)="askDeleteFromPreview(q)">Delete</button>
+      }
+    </app-quote-preview-modal>
+  }
+
+  @if (pendingDelete(); as q) {
+    <app-confirm-dialog
+      title="Delete this quote?"
+      [message]="'The quote by ' + q.author + ' will be deleted.'"
+      confirmLabel="Delete"
+      busyLabel="Deleting…"
+      [busy]="deleting()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
+    />
+  }
+</section>

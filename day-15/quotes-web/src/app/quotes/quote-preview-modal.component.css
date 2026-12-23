@@ -1,0 +1,136 @@
+/* The host is the full-screen layer; `leaving` is added by animate.leave while it closes. */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  animation: modal-fade-in 200ms var(--ease);
+}
+
+:host(.leaving) {
+  animation: modal-fade-out 150ms ease-in forwards;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(43 33 24 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+/* A large centred "page" with a cream-to-sand gradient. */
+.dialog {
+  position: relative;
+  width: min(100%, 50rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: clamp(3rem, 8vw, 5rem) clamp(1.5rem, 7vw, 5rem) var(--space-6);
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--cream) 0%, #f8efe1 55%, var(--sand) 100%);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  box-shadow: var(--shadow-3);
+  animation: modal-scale-in 220ms var(--ease);
+}
+
+.dialog::before {
+  content: '\201C';
+  position: absolute;
+  top: 0.05em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-serif);
+  font-size: 6rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.6);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+.close:hover {
+  background: var(--surface);
+  border-color: var(--ink);
+}
+
+.banner {
+  margin: 0;
+  text-align: center;
+}
+
+blockquote {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+figcaption {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.actions:not(:empty) {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  :host(.leaving),
+  .dialog {
+    animation: none;
+  }
+}

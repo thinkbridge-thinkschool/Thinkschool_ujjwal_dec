@@ -1,0 +1,23 @@
+<aside class="detail" aria-live="polite" [attr.aria-busy]="loading() ? 'true' : null">
+  @if (quoteId() === null) {
+    <p class="state">Select a quote to see its details.</p>
+  } @else if (status() !== 'ready') {
+    <app-load-state
+      [status]="status()"
+      [loadingText]="'Loading quote ' + quoteId() + '…'"
+      [errorText]="error() ?? ''"
+    />
+  } @else if (quote(); as q) {
+    <blockquote>{{ q.text }}</blockquote>
+    <dl>
+      <dt>Author</dt>
+      <dd class="author">{{ q.author }}</dd>
+      <dt>Created</dt>
+      <dd><time [attr.datetime]="q.createdAt">{{ q.createdAt | date: 'medium' }}</time></dd>
+      <dt>Id</dt>
+      <dd class="id">{{ q.id }}</dd>
+      <dt>Owner</dt>
+      <dd class="owner">{{ q.ownerId }}</dd>
+    </dl>
+  }
+</aside>
