@@ -65,4 +65,14 @@ describe('QuoteService', () => {
 
     expect((await result).createdAt).toBe('2026-12-10T11:01:40.163872Z');
   });
+
+  it('getQuoteCount GETs /api/quotes/count and returns the number', async () => {
+    const result = firstValueFrom(service.getQuoteCount());
+
+    const req = http.expectOne('/api/quotes/count');
+    expect(req.request.method).toBe('GET');
+    req.flush({ count: 5 });
+
+    expect(await result).toBe(5);
+  });
 });

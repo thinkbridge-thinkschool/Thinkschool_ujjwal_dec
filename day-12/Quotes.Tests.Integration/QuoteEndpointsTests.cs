@@ -131,4 +131,43 @@ public class QuoteEndpointsTests(SqlServerFixture sql)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    private static async Task<int> GetCount(HttpClient client)
+    {
+        var response = await client.GetAsync("/api/quotes/count");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("count").GetInt32();
+    }
+
+    [Fact]
+    public async Task GetCount_EmptyDatabase_ReturnsZero()
+    {
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
+
+        Assert.Equal(0, await GetCount(factory.CreateAnonymousClient()));
+    }
+
+    [Fact]
+    public async Task GetCount_TwoQuotes_ReturnsTwo()
+    {
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
+        var writer = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
+        await writer.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "First" });
+        await writer.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Second" });
+
+        Assert.Equal(2, await GetCount(factory.CreateAnonymousClient()));
+    }
+
+    [Fact]
+    public async Task GetCount_TwoQuotesOneSoftDeleted_ReturnsOne()
+    {
+        await using var factory = new QuotesApiFactory(sql.ConnectionString);
+        var writer = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
+        var first = await writer.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "First" });
+        await writer.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Second" });
+        var id = (await first.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        Assert.Equal(HttpStatusCode.NoContent, (await writer.DeleteAsync($"/api/quotes/{id}")).StatusCode);
+
+        Assert.Equal(1, await GetCount(factory.CreateAnonymousClient()));
+    }
 }
