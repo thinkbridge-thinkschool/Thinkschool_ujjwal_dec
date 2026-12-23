@@ -34,7 +34,7 @@ import { QuoteCreateComponent } from '../quotes/quote-create.component';
 
       @if (lastCreated(); as q) {
         <p class="next">
-          <a [routerLink]="['/quotes', q.id]">View quote {{ q.id }}</a> ·
+          <a [routerLink]="['/quotes', q.id]">View this quote</a> ·
           <a routerLink="/">Back to all quotes</a>
         </p>
       }

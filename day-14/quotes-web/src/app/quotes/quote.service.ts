@@ -40,6 +40,11 @@ export class QuoteService {
     return this.http.post<Quote>('/api/quotes', body).pipe(map(withUtcCreatedAt));
   }
 
+  /** GET /api/quotes/count: how many live (not soft-deleted) quotes there are. Anonymous. */
+  getQuoteCount(): Observable<number> {
+    return this.http.get<{ count: number }>('/api/quotes/count').pipe(map((r) => r.count));
+  }
+
   /** DELETE /api/quotes/{id}: soft delete, owner only (checked by the server). 204 on success. */
   deleteQuote(id: number): Observable<void> {
     return this.http.delete<void>(`/api/quotes/${id}`);

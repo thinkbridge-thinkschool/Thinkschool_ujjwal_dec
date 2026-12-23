@@ -79,6 +79,18 @@ describe('QuoteCreateReactiveComponent', () => {
     await type(textInput(), ' The engine weaves algebraic patterns. ');
   }
 
+  function statusText(): string {
+    return (root.querySelector('[role="status"]')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }
+
+  /** Answers the GET /api/quotes/count call made after a successful create. */
+  async function flushCount(count: number): Promise<void> {
+    const req = http.expectOne('/api/quotes/count');
+    expect(req.request.method).toBe('GET');
+    req.flush({ count });
+    await settle();
+  }
+
   function created(id: number): Quote {
     return {
       id,
@@ -250,10 +262,38 @@ describe('QuoteCreateReactiveComponent', () => {
       expect(authorInput().value).toBe('');
       expect(textInput().value).toBe('');
       expect(root.querySelectorAll('[role="alert"]').length).toBe(0);
-      expect(root.querySelector('[role="status"]')?.textContent).toContain('Added quote 41');
+      expect(statusText()).toBe('Quote added by Ada Lovelace.');
       expect(stateLine()).toBe(
         'pristine: true · dirty: false · touched: false · valid: false · submitting: false',
       );
+      await flushCount(3);
+      expect(statusText()).toBe('Quote #3 added by Ada Lovelace.');
+    });
+
+    it('after a 201 shows the live-quote count from GET /api/quotes/count, not the id', async () => {
+      await fillValid();
+      await clickSubmit();
+      http.expectOne('/api/quotes').flush(created(41), { status: 201, statusText: 'Created' });
+      await settle();
+
+      expect(statusText()).toBe('Quote added by Ada Lovelace.'); // while the count loads
+      await flushCount(7);
+      expect(statusText()).toBe('Quote #7 added by Ada Lovelace.');
+      expect(root.querySelectorAll('[role="alert"]').length).toBe(0);
+    });
+
+    it('if the count call fails, keeps the plain message and shows no error', async () => {
+      await fillValid();
+      await clickSubmit();
+      http.expectOne('/api/quotes').flush(created(41), { status: 201, statusText: 'Created' });
+      await settle();
+
+      http.expectOne('/api/quotes/count').flush('', { status: 500, statusText: 'Internal Server Error' });
+      await settle();
+
+      expect(statusText()).toBe('Quote added by Ada Lovelace.');
+      expect(root.querySelectorAll('[role="alert"]').length).toBe(0);
+      expect(root.querySelector('.form-error')).toBeNull();
     });
 
     it('maps a 400 errors.text onto the text field and focuses it', async () => {

@@ -55,6 +55,10 @@ export class QuoteCreateReactiveComponent {
   readonly formError = signal<string | null>(null);
   /** The last quote created, for the success message. */
   readonly lastCreated = signal<Quote | null>(null);
+  /** Live quotes after the last create, for "Quote #N". Null while loading or if the count call failed. */
+  readonly quoteCount = signal<number | null>(null);
+  /** Bumped on every submit and count call, so a late count reply for an older quote is ignored. */
+  private countRequest = 0;
 
   textLength(): number {
     return this.quoteForm.controls.text.value.trim().length;
@@ -78,6 +82,8 @@ export class QuoteCreateReactiveComponent {
     }
     this.formError.set(null);
     this.lastCreated.set(null);
+    this.quoteCount.set(null);
+    this.countRequest++;
     this.quoteForm.markAllAsTouched();
 
     if (this.quoteForm.invalid) {
@@ -94,6 +100,7 @@ export class QuoteCreateReactiveComponent {
       this.quoteForm.reset();
       this.lastCreated.set(quote);
       this.created.emit(quote);
+      void this.loadQuoteCount();
     } catch (err: unknown) {
       this.mapError(err);
     } finally {
@@ -134,6 +141,19 @@ export class QuoteCreateReactiveComponent {
       }
     }
     this.formError.set(describeApiError(err));
+  }
+
+  /** Fetches the live-quote count. On failure the plain "Quote added by" message stays: the quote was still saved. */
+  private async loadQuoteCount(): Promise<void> {
+    const request = ++this.countRequest;
+    try {
+      const count = await firstValueFrom(this.quoteService.getQuoteCount());
+      if (request === this.countRequest) {
+        this.quoteCount.set(count);
+      }
+    } catch {
+      // Keep quoteCount null.
+    }
   }
 
   private focusFirstInvalid(): void {

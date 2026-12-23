@@ -30,4 +30,8 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
         // One query for many ids: WHERE Id IN (...), instead of one query per id.
     public Task<List<Quote>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct) =>
         db.Quotes.Where(q => ids.Contains(q.Id)).ToListAsync(ct);
+
+    // No IgnoreQueryFilters: the soft-delete filter applies, so deleted quotes are not counted.
+    public Task<int> CountAsync(CancellationToken ct) =>
+        db.Quotes.CountAsync(ct);
 }

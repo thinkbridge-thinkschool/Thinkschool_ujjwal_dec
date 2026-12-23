@@ -27,6 +27,10 @@ public static class QuoteEndpoints
             return Results.Created($"/api/quotes/{quote!.Id}", quote);
         }).RequireAuthorization("can-edit-quotes");
 
+        // Live (not soft-deleted) quotes. "count" can't match {id:int}, so the routes don't clash.
+        group.MapGet("/count", async (IQuoteRepository repo, CancellationToken ct) =>
+            Results.Ok(new { count = await repo.CountAsync(ct) }));
+
         group.MapGet("/{id:int}", async (int id, IQuoteRepository repo, CancellationToken ct) =>
             await repo.GetByIdAsync(id, ct) is { } quote ? Results.Ok(quote) : Results.NotFound());
 

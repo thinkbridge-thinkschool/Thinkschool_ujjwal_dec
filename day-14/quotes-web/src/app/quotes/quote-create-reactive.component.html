@@ -64,7 +64,12 @@
     </button>
     <p class="success" role="status">
       @if (lastCreated(); as q) {
-        Added quote {{ q.id }} by {{ q.author }}.
+        <!-- quoteCount is the live-quote count, not the id. 0 or null: plain message. -->
+        @if (quoteCount(); as n) {
+          Quote #{{ n }} added by {{ q.author }}.
+        } @else {
+          Quote added by {{ q.author }}.
+        }
       }
     </p>
   </div>
