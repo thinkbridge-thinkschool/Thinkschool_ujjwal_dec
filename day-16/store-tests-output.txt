@@ -1,0 +1,50 @@
+❯ Building...
+✔ Building...
+Initial chunk files                  | Names                             |  Raw size
+spec-app-quotes-quotes-list.store.js | spec-app-quotes-quotes-list.store |  38.27 kB | 
+styles.css                           | styles                            |   6.42 kB | 
+chunk-RSTWSNOR.js                    | -                                 |   4.75 kB | 
+init-testbed.js                      | init-testbed                      |   1.21 kB | 
+vitest-mock-patch.js                 | vitest-mock-patch                 | 974 bytes | 
+
+                                     | Initial total                     |  51.63 kB
+
+Application bundle generation complete. [1.885 seconds] - 2026-12-24T10:21:20.420Z
+
+
+ RUN  v4.1.12 /Users/ujjwalsrivastava/thinkschool/day-16/quotes-web
+
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > loading > idle -> loading -> loaded 11ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > loading > error -> keeps the AppError (ValidationProblemDetails for page=0) 2ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > loading > Try again (reload) after an error loads the same page again 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > loading > empty page 1: isEmpty, not past the end 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > loading > empty page after page 1: pastTheEnd 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > loading > hasNext only when the page came back full (the API has no total); hasPrev after page 1 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > loading > a page already in the cache renders at once, and is still refreshed from the API 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > search > filters the current page by author or text, ignoring case and outer spaces 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > search > no match -> empty filtered list, but the page is not "empty" 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > search > an empty search shows the whole page and sends no request 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > concurrency > (a) a newer load wins: the older request is cancelled and never applied 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > concurrency > (b) a delete that finishes while a page load is in flight is kept 6ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > concurrency > (c) two different ids are deleted in parallel and tracked separately 2ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > concurrency > (c) the same id twice sends ONE DELETE; the second call is ignored 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete 404 and the QuoteService cache > a 404 on delete drops B from the screen AND from the cache before the reload answers 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete 404 and the QuoteService cache > a 401 on delete keeps B on screen and leaves the cache unchanged 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete 404 and the QuoteService cache > a 403 on delete keeps B on screen and leaves the cache unchanged 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete 404 and the QuoteService cache > after a 404, opening page 1 again never shows B from the cache 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete results (d) > 204 -> removed, "Quote deleted.", page reloaded 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete results (d) > 404 (already gone) -> removed from the list and the page is reloaded 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete results (d) > 403 -> the quote stays, the forbidden message, no reload, still logged in 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete results (d) > 401 -> the quote stays, the log-in message, and the user is logged out 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore (HttpTestingController, real interceptors) > delete results (d) > dismissDeleteResult clears the message 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore with a controllable QuoteService (responses in any order) > (a) the older page answering LAST does not overwrite the newer page 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore with a controllable QuoteService (responses in any order) > (b) an older load answering AFTER a delete cannot bring the deleted quote back 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore with a controllable QuoteService (responses in any order) > a non-HTTP failure still ends in an AppError 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore exposes no writable signal > every public signal is readonly at runtime 1ms
+ ✓  quotes-web  src/app/quotes/quotes-list.store.spec.ts > QuotesListStore exposes no writable signal > and at type level (this function is only type-checked, never run) 0ms
+
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  15:51:20
+   Duration  768ms (transform 45ms, setup 134ms, import 60ms, tests 45ms, environment 438ms)
+
