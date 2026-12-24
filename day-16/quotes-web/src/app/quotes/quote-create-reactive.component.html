@@ -1,0 +1,81 @@
+<form
+  class="create"
+  [formGroup]="quoteForm"
+  (ngSubmit)="onSubmit()"
+  novalidate
+  aria-labelledby="rf-create-heading"
+  [attr.aria-busy]="submitting() ? 'true' : null"
+>
+  <h2 id="rf-create-heading">Add a quote (Reactive Forms)</h2>
+
+  <div class="field">
+    <label for="rf-quote-author">Author</label>
+    <input
+      #authorInput
+      id="rf-quote-author"
+      type="text"
+      autocomplete="off"
+      formControlName="author"
+      [attr.aria-invalid]="showError(quoteForm.controls.author) ? 'true' : null"
+      [attr.aria-describedby]="showError(quoteForm.controls.author) ? 'rf-quote-author-error' : null"
+    />
+    @if (showError(quoteForm.controls.author)) {
+      <p id="rf-quote-author-error" class="field-error" role="alert">
+        {{ firstError(quoteForm.controls.author) }}
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="rf-quote-text">Text</label>
+    <textarea
+      #textInput
+      id="rf-quote-text"
+      rows="3"
+      formControlName="text"
+      [attr.aria-invalid]="showError(quoteForm.controls.text) ? 'true' : null"
+      [attr.aria-describedby]="
+        showError(quoteForm.controls.text) ? 'rf-quote-text-error rf-quote-text-count' : 'rf-quote-text-count'
+      "
+    ></textarea>
+    <p
+      id="rf-quote-text-count"
+      class="counter"
+      [class.over]="textLength() > textMax"
+    >{{ textLength() }}/{{ textMax }}</p>
+    @if (showError(quoteForm.controls.text)) {
+      <p id="rf-quote-text-error" class="field-error" role="alert">
+        {{ firstError(quoteForm.controls.text) }}
+      </p>
+    }
+  </div>
+
+  @if (formError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <div class="actions">
+    <button
+      type="submit"
+      [disabled]="submitting()"
+      [attr.aria-busy]="submitting() ? 'true' : null"
+    >
+      {{ submitting() ? 'Saving…' : 'Add quote' }}
+    </button>
+    <p class="success" role="status">
+      @if (lastCreated(); as q) {
+        <!-- quoteCount is the live-quote count, not the id. 0 or null: plain message. -->
+        @if (quoteCount(); as n) {
+          Quote #{{ n }} added by {{ q.author }}.
+        } @else {
+          Quote added by {{ q.author }}.
+        }
+      }
+    </p>
+  </div>
+
+  <p class="form-state" data-testid="form-state">
+    pristine: {{ quoteForm.pristine }} · dirty: {{ quoteForm.dirty }} · touched:
+    {{ quoteForm.touched }} · valid: {{ quoteForm.valid }} · submitting: {{ submitting() }}
+  </p>
+</form>

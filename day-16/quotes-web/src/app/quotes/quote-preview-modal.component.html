@@ -1,0 +1,23 @@
+<div class="backdrop" data-testid="modal-backdrop" (click)="close()"></div>
+<div
+  #dialog
+  class="dialog"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="textId"
+  (keydown)="onKeydown($event)"
+>
+  <button #closeButton type="button" class="close" aria-label="Close preview" (click)="close()">
+    <span aria-hidden="true">×</span>
+  </button>
+  <h2 class="visually-hidden" [id]="titleId">Quote by {{ quote().author }}</h2>
+  <figure class="banner">
+    <blockquote [id]="textId">{{ quote().text }}</blockquote>
+    <figcaption>— {{ quote().author }}</figcaption>
+  </figure>
+  <div class="actions">
+    <ng-content />
+  </div>
+</div>
