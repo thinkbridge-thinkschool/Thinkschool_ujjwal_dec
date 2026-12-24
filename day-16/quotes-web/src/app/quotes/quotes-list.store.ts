@@ -229,7 +229,7 @@ export class QuotesListStore {
         return { id, outcome: 'not-found', ok: false, message: NOT_FOUND_MESSAGE };
       case 'unauthorized':
         // (d) Token missing, invalid or expired: keep the quote, log out.
-        this.#auth.logout();
+        void this.#auth.logout();
         return { id, outcome: 'unauthorized', ok: false, message: DELETE_LOGIN_MESSAGE };
       case 'forbidden':
         // (d) Not the owner (the server checks again): keep the quote.

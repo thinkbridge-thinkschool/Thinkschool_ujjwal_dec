@@ -66,6 +66,9 @@
                   (click)="markForTransition(q)"
                   >Open</a
                 >
+                @if (auth.isLoggedIn()) {
+                  <app-add-to-collection [quote]="q" />
+                }
                 @if (canDelete(q)) {
                   <button
                     #deleteButton
@@ -105,6 +108,9 @@
       <a class="open-page on-dark" [routerLink]="['/quotes', q.id]" (click)="markForTransition(q)"
         >Open full page</a
       >
+      @if (auth.isLoggedIn()) {
+        <app-add-to-collection [quote]="q" [onDark]="true" />
+      }
       @if (canDelete(q)) {
         <button type="button" class="delete on-dark" (click)="askDeleteFromPreview(q)">
           Delete

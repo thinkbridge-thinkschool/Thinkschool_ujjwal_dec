@@ -21,8 +21,8 @@ export class App {
     fragment: 'ignored',
   } as const;
 
-  logout(): void {
-    this.auth.logout();
+  async logout(): Promise<void> {
+    await this.auth.logout();
     void this.router.navigateByUrl('/');
   }
 }

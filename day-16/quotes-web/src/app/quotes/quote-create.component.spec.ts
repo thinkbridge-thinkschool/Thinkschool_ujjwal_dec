@@ -340,6 +340,11 @@ describe('QuoteCreateComponent', () => {
       await clickSubmit();
       http.expectOne('/api/quotes').flush(null, { status: 401, statusText: 'Unauthorized' });
       await settle();
+      // The 401 logs out: the refresh token is revoked on the server, then the session is cleared.
+      const logout = http.expectOne('/api/auth/logout');
+      expect(logout.request.body).toEqual({ refresh_token: 'r' });
+      logout.flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
 
       const alert = root.querySelector('.form-error');
       expect(alert?.getAttribute('role')).toBe('alert');

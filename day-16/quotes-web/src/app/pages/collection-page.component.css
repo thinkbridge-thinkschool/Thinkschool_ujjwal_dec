@@ -1,0 +1,125 @@
+.back {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+}
+
+.source legend {
+  float: left;
+  margin-right: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.source label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
+.source input {
+  accent-color: var(--accent);
+}
+
+.endpoint {
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.status {
+  margin: 0 0 var(--space-3);
+  min-height: 1.4em;
+  font-size: var(--text-sm);
+  color: var(--success);
+}
+
+.action-error {
+  margin-bottom: var(--space-3);
+}
+
+.quotes {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quotes li {
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+}
+
+blockquote {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.author {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.open-page {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.remove {
+  padding: 4px var(--space-3);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.remove:hover:not(:disabled) {
+  border-color: var(--danger);
+}
+
+.remove:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}

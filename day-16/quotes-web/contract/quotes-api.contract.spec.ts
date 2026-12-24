@@ -7,6 +7,8 @@
  *   QuoteEndpoints.cs:28     POST /api/quotes  RequireAuthorization -> 401 without a token
  *   QuoteEndpoints.cs:38-44  DELETE /api/quotes/{id:int}  RequireAuthorization; {id:int} = Int32
  *                            (int.TryParse: leading zeros, a sign and outer whitespace all match)
+ *   CollectionEndpoints.cs   GET /api/collections and every /api/collections/{id}... read need a token
+ *   AuthorEndpoints.cs       GET /api/authors/stats  anonymous
  *   AuthEndpoints.cs:21-25   POST /api/auth/login  blank email/password -> ValidationProblem "credentials"
  *   Quote.cs:6-11            Id, Author, Text, CreatedAt, IsDeleted, OwnerId (camelCase JSON)
  */
@@ -181,6 +183,33 @@ describe('Quotes API contract (real API, anonymous)', () => {
       expect(reply.status).toBe(404);
     },
   );
+
+  // CollectionEndpoints.cs: GET /api/collections lists the caller's own collections, so it needs a token.
+  it('k) GET /api/collections without a token -> 401', async () => {
+    const reply = await call('/api/collections');
+    expect(reply.status).toBe(401);
+  });
+
+  // Collections are private: every read of one needs a token (then someone else's answers 404).
+  it.each(['', '/quotes', '/view', '/view-dapper'])(
+    'k) GET /api/collections/1%s without a token -> 401',
+    async (suffix) => {
+      const reply = await call(`/api/collections/1${suffix}`);
+      expect(reply.status).toBe(401);
+    },
+  );
+
+  it('l) GET /api/authors/stats -> 200, anonymous, rows of { author, quoteCount, latestQuote, latestAt }', async () => {
+    const reply = await call('/api/authors/stats');
+    expect(reply.status).toBe(200);
+    expect(Array.isArray(reply.body)).toBe(true);
+    for (const row of reply.body as Record<string, unknown>[]) {
+      expect(typeof row['author']).toBe('string');
+      expect(typeof row['quoteCount']).toBe('number');
+      expect(typeof row['latestQuote']).toBe('string');
+      expect(typeof row['latestAt']).toBe('string');
+    }
+  });
 
   it('f) POST /api/quotes without a token -> 401', async () => {
     const reply = await postJson('/api/quotes', { author: 'Contract', text: 'Should be rejected' });

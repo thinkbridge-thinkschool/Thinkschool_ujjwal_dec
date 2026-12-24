@@ -45,5 +45,28 @@ export const routes: Routes = [
     canActivate: [canonicalQuoteIdGuard],
     title: 'Quote · Quotes',
   },
+  {
+    path: 'authors',
+    loadComponent: () =>
+      import('./pages/authors-page.component').then((m) => m.AuthorsPageComponent),
+    title: 'Authors · Quotes',
+  },
+  {
+    path: 'collections',
+    loadComponent: () =>
+      import('./pages/collections-page.component').then((m) => m.CollectionsPageComponent),
+    canMatch: [authMatchGuard],
+    canActivate: [authGuard],
+    title: 'My collections · Quotes',
+  },
+  {
+    // :id is validated by the page (same {id:int} rule as quotes) before any request.
+    path: 'collections/:id',
+    loadComponent: () =>
+      import('./pages/collection-page.component').then((m) => m.CollectionPageComponent),
+    canMatch: [authMatchGuard],
+    canActivate: [authGuard],
+    title: 'Collection · Quotes',
+  },
   { path: '**', redirectTo: '' },
 ];

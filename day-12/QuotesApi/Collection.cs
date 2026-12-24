@@ -27,6 +27,9 @@ public class Collection
         OwnerId = ownerId.Trim();
     }
 
+    // Owner check for every read and write of a collection. An empty caller id never matches.
+    public bool IsOwnedBy(string? userId) => !string.IsNullOrEmpty(userId) && OwnerId == userId;
+
     public void AddItem(int quoteId, DateTime addedAtUtc)
     {
         if (_items.Any(i => i.QuoteId == quoteId))
@@ -50,6 +53,7 @@ public class Collection
 
 public record CollectionItem(int QuoteId, DateTime AddedAt);
 
+// OwnerId is still accepted so old clients keep working, but it is ignored: the owner is the token's "sub".
 public record CreateCollectionRequest(string? Name, string? OwnerId);
 public record AddCollectionItemRequest(int? QuoteId);
 public record CollectionItemResponse(int QuoteId, DateTime AddedAt);

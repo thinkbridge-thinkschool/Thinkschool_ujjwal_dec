@@ -57,7 +57,7 @@ public class CancellationTests(SqlServerFixture sql)
         // A quote and a collection, created normally.
         var quote = await (await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" }))
             .Content.ReadFromJsonAsync<JsonElement>();
-        var collection = await (await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" }))
+        var collection = await (await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" }))
             .Content.ReadFromJsonAsync<JsonElement>();
         var collectionId = collection.GetProperty("id").GetInt32();
 

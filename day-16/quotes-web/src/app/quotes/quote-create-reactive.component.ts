@@ -115,7 +115,7 @@ export class QuoteCreateReactiveComponent {
       return;
     }
     if (error.kind === 'unauthorized') {
-      this.auth.logout(); // token missing, invalid or expired
+      void this.auth.logout(); // token missing, invalid or expired
       this.formError.set(LOGIN_REQUIRED_MESSAGE);
       return;
     }
