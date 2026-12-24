@@ -1,0 +1,76 @@
+<form
+  class="create"
+  (submit)="onSubmit($event)"
+  novalidate
+  aria-labelledby="create-heading"
+  [attr.aria-busy]="quoteForm().submitting() ? 'true' : null"
+>
+  <h2 id="create-heading">Add a quote (Signal Forms)</h2>
+
+  <div class="field">
+    <label for="quote-author">Author</label>
+    <input
+      id="quote-author"
+      type="text"
+      autocomplete="off"
+      [formField]="quoteForm.author"
+      [attr.aria-invalid]="showError(quoteForm.author) ? 'true' : null"
+      [attr.aria-describedby]="showError(quoteForm.author) ? 'quote-author-error' : null"
+    />
+    @if (showError(quoteForm.author)) {
+      <p id="quote-author-error" class="field-error" role="alert">{{ firstError(quoteForm.author) }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="quote-text">Text</label>
+    <textarea
+      id="quote-text"
+      rows="3"
+      [formField]="quoteForm.text"
+      [attr.aria-invalid]="showError(quoteForm.text) ? 'true' : null"
+      [attr.aria-describedby]="
+        showError(quoteForm.text) ? 'quote-text-error quote-text-count' : 'quote-text-count'
+      "
+    ></textarea>
+    <p
+      id="quote-text-count"
+      class="counter"
+      [class.over]="textLength() > textMax"
+    >{{ textLength() }}/{{ textMax }}</p>
+    @if (showError(quoteForm.text)) {
+      <p id="quote-text-error" class="field-error" role="alert">{{ firstError(quoteForm.text) }}</p>
+    }
+  </div>
+
+  @if (formError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <div class="actions">
+    <button
+      type="submit"
+      [disabled]="quoteForm().submitting()"
+      [attr.aria-busy]="quoteForm().submitting() ? 'true' : null"
+    >
+      {{ quoteForm().submitting() ? 'Saving…' : 'Add quote' }}
+    </button>
+    <p class="success" role="status">
+      @if (lastCreated(); as q) {
+        <!-- quoteCount is the live-quote count, not the id. 0 or null: plain message. -->
+        @if (quoteCount(); as n) {
+          Quote #{{ n }} added by {{ q.author }}.
+        } @else {
+          Quote added by {{ q.author }}.
+        }
+      }
+    </p>
+  </div>
+
+  <!-- Signal Forms has no pristine() flag: it is shown as !dirty(). -->
+  <p class="form-state" data-testid="form-state">
+    pristine: {{ !quoteForm().dirty() }} · dirty: {{ quoteForm().dirty() }} · touched:
+    {{ quoteForm().touched() }} · valid: {{ quoteForm().valid() }} · submitting:
+    {{ quoteForm().submitting() }}
+  </p>
+</form>

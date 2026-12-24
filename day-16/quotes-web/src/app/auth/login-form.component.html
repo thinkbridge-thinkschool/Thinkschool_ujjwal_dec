@@ -1,0 +1,56 @@
+@if (auth.isLoggedIn()) {
+  <div class="signed-in">
+    <p role="status">Signed in as {{ auth.email() }}.</p>
+    <button type="button" (click)="auth.logout()">Log out</button>
+  </div>
+} @else {
+  <form class="login" (submit)="onSubmit($event)" novalidate aria-labelledby="login-heading">
+    <h2 id="login-heading">Log in to add quotes</h2>
+
+    <div class="field">
+      <label for="login-email">Email</label>
+      <input
+        id="login-email"
+        type="email"
+        autocomplete="username"
+        aria-required="true"
+        [formField]="loginForm.email"
+        [attr.aria-invalid]="showError(loginForm.email) ? 'true' : null"
+        [attr.aria-describedby]="showError(loginForm.email) ? 'login-email-error' : null"
+      />
+      @if (showError(loginForm.email)) {
+        <p id="login-email-error" class="field-error" role="alert">{{ firstError(loginForm.email) }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="login-password">Password</label>
+      <input
+        id="login-password"
+        type="password"
+        autocomplete="current-password"
+        aria-required="true"
+        [formField]="loginForm.password"
+        [attr.aria-invalid]="showError(loginForm.password) ? 'true' : null"
+        [attr.aria-describedby]="showError(loginForm.password) ? 'login-password-error' : null"
+      />
+      @if (showError(loginForm.password)) {
+        <p id="login-password-error" class="field-error" role="alert">
+          {{ firstError(loginForm.password) }}
+        </p>
+      }
+    </div>
+
+    @if (formError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <button
+      type="submit"
+      [disabled]="loginForm().submitting()"
+      [attr.aria-busy]="loginForm().submitting() ? 'true' : null"
+    >
+      {{ loginForm().submitting() ? 'Logging in…' : 'Log in' }}
+    </button>
+  </form>
+}
