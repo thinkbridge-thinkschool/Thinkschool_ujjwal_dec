@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 
+import { asAppError } from '../http/app-error';
 import { NewQuote, Quote } from './quote';
 
 /** Matches a trailing UTC designator or numeric offset: Z, +05:30, -0800. */
@@ -85,13 +86,26 @@ export class QuoteService {
     return this.http.get<{ count: number }>('/api/quotes/count').pipe(map((r) => r.count));
   }
 
-  /** DELETE /api/quotes/{id}: soft delete, owner only (checked by the server). 204 on success. */
+  /**
+   * DELETE /api/quotes/{id}: soft delete, owner only (checked by the server).
+   * 204 on success; 404 when it is already gone (e.g. deleted in another tab).
+   * Either way the quote no longer exists, so it leaves the cache. On any
+   * other error (401, 403, network...) it still exists: the cache is kept.
+   */
   deleteQuote(id: number): Observable<void> {
     return this.http.delete<void>(`/api/quotes/${id}`).pipe(
-      tap(() => {
-        this.quotesById.delete(id);
-        this.forgetPages();
+      tap({
+        next: () => this.forgetQuote(id),
+        error: (err: unknown) => {
+          if (asAppError(err)?.kind === 'not-found') this.forgetQuote(id);
+        },
       }),
     );
+  }
+
+  /** The quote is gone on the server: drop it, and every page (they shift). */
+  private forgetQuote(id: number): void {
+    this.quotesById.delete(id);
+    this.forgetPages();
   }
 }
