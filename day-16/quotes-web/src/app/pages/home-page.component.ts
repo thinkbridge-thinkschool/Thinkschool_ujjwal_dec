@@ -14,6 +14,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
+import { AddToCollectionComponent } from '../collections/add-to-collection.component';
 import { Quote } from '../quotes/quote';
 import { QuoteCardComponent } from '../quotes/quote-card.component';
 import { QuotePreviewModalComponent } from '../quotes/quote-preview-modal.component';
@@ -66,6 +67,7 @@ interface PageRequest {
     QuotePreviewModalComponent,
     ConfirmDialogComponent,
     LoadStateComponent,
+    AddToCollectionComponent,
   ],
   providers: [QuotesListStore],
   templateUrl: './home-page.component.html',

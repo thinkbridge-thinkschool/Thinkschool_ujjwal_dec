@@ -6,6 +6,14 @@
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="homeActive" ariaCurrentWhenActive="page">Home</a>
       </li>
       <li>
+        <a routerLink="/authors" routerLinkActive="active" ariaCurrentWhenActive="page">Authors</a>
+      </li>
+      @if (auth.isLoggedIn()) {
+        <li>
+          <a routerLink="/collections" routerLinkActive="active" ariaCurrentWhenActive="page">Collections</a>
+        </li>
+      }
+      <li>
         <a routerLink="/quotes/new" routerLinkActive="active" ariaCurrentWhenActive="page">Add quote</a>
       </li>
       <li>

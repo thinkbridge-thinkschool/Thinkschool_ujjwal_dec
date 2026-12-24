@@ -5,7 +5,7 @@ using Dapper;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-public record GetCollectionViewDapperQuery(int CollectionId) : IRequest<CollectionView?>;
+public record GetCollectionViewDapperQuery(int CollectionId, string OwnerId) : IRequest<CollectionView?>;
 
 public class GetCollectionViewDapperHandler(QuoteDbContext db) : IRequestHandler<GetCollectionViewDapperQuery, CollectionView?>
 {
@@ -18,7 +18,7 @@ public class GetCollectionViewDapperHandler(QuoteDbContext db) : IRequestHandler
             FROM CollectionItems AS ci
             INNER JOIN Quotes AS q ON q.Id = ci.QuoteId AND q.IsDeleted = 0
         ) AS x ON x.CollectionId = c.Id
-        WHERE c.Id = @CollectionId
+        WHERE c.Id = @CollectionId AND c.OwnerId = @OwnerId
         ORDER BY x.AddedAt;
         """;
 
@@ -37,9 +37,9 @@ public class GetCollectionViewDapperHandler(QuoteDbContext db) : IRequestHandler
         // Reuse EF's connection: same connection string, same pool, no extra config.
         var conn = db.Database.GetDbConnection();
         var rows = (await conn.QueryAsync<Row>(
-            new CommandDefinition(Sql, new { query.CollectionId }, cancellationToken: ct))).ToList();
+            new CommandDefinition(Sql, new { query.CollectionId, query.OwnerId }, cancellationToken: ct))).ToList();
 
-        if (rows.Count == 0) return null;   // no such collection
+        if (rows.Count == 0) return null;   // no such collection, or not the caller's
 
         var quotes = rows
             .Where(r => r.QuoteId is not null)   // empty collection -> one row with NULL quote columns

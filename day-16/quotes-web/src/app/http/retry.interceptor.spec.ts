@@ -231,7 +231,7 @@ describe('retryInterceptor (in the app interceptor chain)', () => {
     expect(first.request.headers.get('Authorization')).toBe('Bearer token-1');
     fail(first, 503);
 
-    auth.logout(); // during the backoff
+    auth.clearSession(); // the session ends during the backoff
     vi.advanceTimersByTime(300);
     const retry = controller.expectOne(URL);
     expect(retry.request.headers.has('Authorization')).toBe(false);

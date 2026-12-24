@@ -55,9 +55,11 @@ describe('authInterceptor', () => {
     external.flush({});
   });
 
-  it('stops adding the header after logout', () => {
+  it('stops adding the header after logout', async () => {
     logIn('token-123');
-    auth.logout();
+    const done = auth.logout();
+    controller.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await done;
     http.get('/api/quotes').subscribe();
     const req = controller.expectOne('/api/quotes');
     expect(req.request.headers.has('Authorization')).toBe(false);

@@ -13,7 +13,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
 
-        var response = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var response = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var collection = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -27,7 +27,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
 
-        var response = await client.PostAsJsonAsync("/api/collections", new { name = "ab", ownerId = "owner-1" });
+        var response = await client.PostAsJsonAsync("/api/collections", new { name = "ab" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -40,7 +40,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
-        var created = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var created = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
 
         var response = await client.GetAsync($"/api/collections/{id}");
@@ -53,7 +53,8 @@ public class CollectionEndpointTests(SqlServerFixture sql)
     public async Task GetById_UnknownId_Returns404()
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
-        var client = factory.CreateAnonymousClient();
+        // Collections are private now: reading one needs a token (anonymous gets 401).
+        var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "collections.write"));
 
         var response = await client.GetAsync("/api/collections/999");
 
@@ -67,7 +68,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
         factory.Clock.Advance(TimeSpan.FromHours(1));
 
@@ -86,7 +87,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Favourites", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Favourites" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
         var first = await client.PostAsJsonAsync($"/api/collections/{collectionId}/items", new { quoteId });
 
@@ -104,7 +105,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
 
         var response = await client.PostAsJsonAsync($"/api/collections/{collectionId}/items", new { quoteId = 999 });
@@ -132,7 +133,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
         await client.PostAsJsonAsync($"/api/collections/{collectionId}/items", new { quoteId });
 
@@ -148,7 +149,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
 
         var response = await client.DeleteAsync($"/api/collections/{collectionId}/items/7");
@@ -163,7 +164,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Hello" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
         await client.PostAsJsonAsync($"/api/collections/{collectionId}/items", new { quoteId });
 
@@ -185,7 +186,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
         var quote = await client.PostAsJsonAsync("/api/quotes", new { author = "Ada", text = "Soon gone" });
         var quoteId = (await quote.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
         await client.PostAsJsonAsync($"/api/collections/{collectionId}/items", new { quoteId });
         await client.DeleteAsync($"/api/quotes/{quoteId}");
@@ -200,7 +201,8 @@ public class CollectionEndpointTests(SqlServerFixture sql)
     public async Task View_UnknownId_Returns404()
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
-        var client = factory.CreateAnonymousClient();
+        // Collections are private now: reading one needs a token (anonymous gets 401).
+        var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "collections.write"));
 
         var response = await client.GetAsync("/api/collections/999/view");
 
@@ -212,7 +214,7 @@ public class CollectionEndpointTests(SqlServerFixture sql)
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write", "collections.write"));
-        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var collection = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
         var collectionId = (await collection.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
         var ids = new List<int>();
         foreach (var text in new[] { "Keep me", "Delete me" })
@@ -236,7 +238,8 @@ public class CollectionEndpointTests(SqlServerFixture sql)
     public async Task ViewDapper_UnknownId_Returns404()
     {
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
-        var client = factory.CreateAnonymousClient();
+        // Collections are private now: reading one needs a token (anonymous gets 401).
+        var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "collections.write"));
 
         var response = await client.GetAsync("/api/collections/999/view-dapper");
 

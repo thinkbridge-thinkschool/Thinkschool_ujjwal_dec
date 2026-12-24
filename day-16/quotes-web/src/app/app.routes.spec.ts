@@ -6,6 +6,9 @@ import { authGuard, authMatchGuard } from './auth/auth.guard';
 import { CreateQuotePageComponent } from './pages/create-quote-page.component';
 import { HomePageComponent } from './pages/home-page.component';
 import { LoginPageComponent } from './pages/login-page.component';
+import { AuthorsPageComponent } from './pages/authors-page.component';
+import { CollectionPageComponent } from './pages/collection-page.component';
+import { CollectionsPageComponent } from './pages/collections-page.component';
 import { QuoteDetailPageComponent } from './pages/quote-detail-page.component';
 import { canonicalQuoteIdGuard } from './quotes/quote-id';
 
@@ -32,6 +35,9 @@ describe('app routes', () => {
     ['quotes/new', CreateQuotePageComponent, 'Add a quote · Quotes'],
     ['quotes/new/reactive', CreateQuotePageComponent, 'Add a quote (Reactive Forms) · Quotes'],
     ['quotes/:id', QuoteDetailPageComponent, 'Quote · Quotes'],
+    ['authors', AuthorsPageComponent, 'Authors · Quotes'],
+    ['collections', CollectionsPageComponent, 'My collections · Quotes'],
+    ['collections/:id', CollectionPageComponent, 'Collection · Quotes'],
   ])(
     '%s is lazy: loadComponent resolves to the right component',
     async (path, component, title) => {
@@ -67,6 +73,19 @@ describe('app routes', () => {
 
   it('quotes/:id only canonicalises the id (007 -> 7)', () => {
     expect(route('quotes/:id').canActivate).toEqual([canonicalQuoteIdGuard]);
+  });
+
+  it.each(['collections', 'collections/:id'])(
+    '%s needs a login (authMatchGuard + authGuard)',
+    (path) => {
+      expect(route(path).canMatch).toEqual([authMatchGuard]);
+      expect(route(path).canActivate).toEqual([authGuard]);
+    },
+  );
+
+  it('authors is public', () => {
+    expect(route('authors').canMatch).toBeUndefined();
+    expect(route('authors').canActivate).toBeUndefined();
   });
 
   it("keeps the '**' fallback last, redirecting home", () => {

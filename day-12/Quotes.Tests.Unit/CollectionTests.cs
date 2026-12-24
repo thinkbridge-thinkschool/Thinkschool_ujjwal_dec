@@ -90,4 +90,20 @@ public class CollectionTests
 
         collection.Items.Should().BeEmpty();
     }
+
+    [Fact]
+    public void IsOwnedBy_TheOwner_IsTrue()
+    {
+        new Collection("Stoics", "owner-1").IsOwnedBy("owner-1").Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("owner-2")]
+    [InlineData("OWNER-1")]   // ids are compared exactly
+    [InlineData("")]
+    [InlineData(null)]
+    public void IsOwnedBy_AnyoneElse_IsFalse(string? userId)
+    {
+        new Collection("Stoics", "owner-1").IsOwnedBy(userId).Should().BeFalse();
+    }
 }

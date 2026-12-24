@@ -178,6 +178,9 @@ describe('HomePageComponent owner-only delete', () => {
     await stable();
     http.expectOne((r) => r.method === 'DELETE').flush(null, { status: 401, statusText: 'Unauthorized' });
     await stable();
+    // The 401 logs out: the refresh token is revoked on the server, then the session is cleared.
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await stable();
 
     expect(root().querySelector('.action-error')?.textContent?.trim()).toBe(DELETE_LOGIN_MESSAGE);
     expect(auth.isLoggedIn()).toBe(false);

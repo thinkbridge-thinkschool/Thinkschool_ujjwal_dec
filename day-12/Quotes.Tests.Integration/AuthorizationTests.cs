@@ -80,7 +80,7 @@ public class AuthorizationTests(SqlServerFixture sql)
         await using var factory = new QuotesApiFactory(sql.ConnectionString);
         var client = factory.CreateClientWithToken(AuthTestHelper.CreateToken("user-a", "quotes.write"));
 
-        var response = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics", ownerId = "owner-1" });
+        var response = await client.PostAsJsonAsync("/api/collections", new { name = "Stoics" });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
