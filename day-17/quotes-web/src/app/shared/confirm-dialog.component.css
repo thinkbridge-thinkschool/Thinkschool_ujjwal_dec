@@ -1,0 +1,92 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  animation: confirm-in 180ms var(--ease);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(43 33 24 / 0.45);
+  backdrop-filter: blur(3px);
+}
+
+/* A small card with a clear destructive action. */
+.dialog {
+  position: relative;
+  width: min(100%, 26rem);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-top: 3px solid var(--danger);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-3);
+}
+
+h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+
+p {
+  margin: 0 0 var(--space-5);
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+button {
+  padding: var(--space-2) 18px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.cancel {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+}
+
+.cancel:hover {
+  border-color: var(--ink);
+}
+
+.confirm {
+  color: #fff;
+  background: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.confirm:hover {
+  background: #8a1d15;
+}
+
+button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}
