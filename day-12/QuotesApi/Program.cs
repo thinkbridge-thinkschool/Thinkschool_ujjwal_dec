@@ -28,6 +28,8 @@ builder.Services.AddSerilog((services, lc) => lc
     .WriteTo.Console(new RenderedCompactJsonFormatter()),
     writeToProviders: true);   // also hand each log to other providers, e.g. Azure Monitor's
 builder.Services.AddInfrastructure(builder.Configuration);
+// CORS: only the origins in Cors:AllowedOrigins (the Static Web App in Azure; none locally or in tests).
+builder.Services.AddConfiguredCors(builder.Configuration);
 
 // Tracing: one trace per request, with nested spans for EF queries, outgoing HTTP calls
 // and our own "QuotesApi" spans. Exported over OTLP (default: localhost:4317) to a viewer.
@@ -58,6 +60,10 @@ app.Use(async (ctx, next) =>
 
 // One summary line per request: method, path, status code, time taken.
 app.UseSerilogRequestLogging();
+
+// Before the error handler and auth, so preflight OPTIONS is answered here and every
+// response, 401 and 500 included, carries the CORS headers the browser needs to read it.
+app.UseCors();
 
 app.UseExceptionHandler();   // unhandled exceptions become ProblemDetails (500)
 app.UseStatusCodePages();  

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quotes</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse, search and save memorable quotes by author. Sign in to add quotes and build your own collections.">
+  <meta name="theme-color" content="#faf7f2">
+  <!-- The API is on another origin: open the connection while the app loads. -->
+  <link rel="preconnect" href="https://quotes-api.lemonhill-89eb54ab.eastasia.azurecontainerapps.io" crossorigin>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root>
+    <!--
+      App shell: painted as soon as this HTML and styles.css arrive, before the JavaScript
+      runs; Angular replaces it with app.html's identical header when it starts. Tokens live
+      in memory only, so a fresh page load is always logged out: this is the logged-out header.
+      Keep the links in step with app.html (npm run check:deploy compares them).
+    -->
+    <header class="site-header">
+      <h1 class="brand"><a href="/">Quotes</a></h1>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/authors">Authors</a></li>
+          <li><a href="/quotes/new">Add quote</a></li>
+          <li><a href="/login">Log in</a></li>
+        </ul>
+      </nav>
+    </header>
+  </app-root>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<div class="backdrop" data-testid="confirm-backdrop" (click)="cancel()"></div>
+<div
+  #dialog
+  class="dialog"
+  role="alertdialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="messageId"
+  [attr.aria-busy]="busy() ? 'true' : null"
+  (keydown)="onKeydown($event)"
+>
+  <h2 [id]="titleId">{{ title() }}</h2>
+  <p [id]="messageId">{{ message() }}</p>
+  <div class="actions">
+    <button #cancelButton type="button" class="cancel" [attr.aria-disabled]="busy() ? 'true' : null" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="button" class="confirm" [attr.aria-disabled]="busy() ? 'true' : null" (click)="confirm()">
+      {{ busy() ? busyLabel() : confirmLabel() }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+name: Deploy day-17 frontend to Azure Static Web Apps
+
+# Builds day-17/quotes-web and deploys it to the Static Web App "swa-quotes-ujjwal".
+# No stored secrets: azure/login signs in with OpenID Connect (a federated credential on the
+# managed identity "id-github-swa-deploy", trusted for refs/heads/main of this repo only), and the
+# SWA deployment token is fetched at run time, masked, and used by the next step only.
+# AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID are identifiers, not secrets:
+# repository VARIABLES (Settings > Secrets and variables > Actions > Variables).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'day-17/**'
+      - '.github/workflows/swa-day17.yml'
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # lets azure/login request the GitHub OIDC token
+  contents: read
+
+concurrency:
+  group: swa-day17
+  cancel-in-progress: false   # never cut a deploy off halfway
+
+env:
+  SWA_NAME: swa-quotes-ujjwal
+  SWA_RESOURCE_GROUP: rg-quotes-prod
+  APP_DIR: day-17/quotes-web
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # No `environment:` here: it would change the OIDC subject to "...:environment:<name>",
+    # and the federated credential trusts "...:ref:refs/heads/main" only.
+    defaults:
+      run:
+        working-directory: day-17/quotes-web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: day-17/quotes-web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test -- --watch=false
+
+      - name: Check production-only config (API origin in environment/CSP/preconnect, app shell links)
+        run: npm run check:deploy
+
+      - name: Build (production)
+        run: npx ng build --configuration production
+
+      - name: Azure login (OIDC, no secret)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Fetch the SWA deployment token (masked, never stored)
+        id: swa
+        run: |
+          token=$(az staticwebapp secrets list --name "$SWA_NAME" --resource-group "$SWA_RESOURCE_GROUP" --query properties.apiKey -o tsv)
+          if [ -z "$token" ]; then echo "::error::Could not read the SWA deployment token"; exit 1; fi
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the built site
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.swa.outputs.token }}
+          action: upload
+          app_location: ${{ env.APP_DIR }}/dist/quotes-web/browser
+          skip_app_build: true
+          skip_api_build: true
