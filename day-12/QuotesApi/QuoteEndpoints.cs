@@ -17,13 +17,14 @@ public static class QuoteEndpoints
             return Results.Ok(await repo.GetPageAsync(page, size, ct));
         });
 
-        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, CancellationToken ct) =>
+        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, QuoteCreatedQueue queue, CancellationToken ct) =>
         {
            var (quote, error) = Quote.Create(req.Author, req.Text, clock.UtcNow.UtcDateTime, user.FindFirstValue("sub") ?? "");
             if (error is not null)
                 return Results.ValidationProblem(new Dictionary<string, string[]> { [error.Field] = [error.Message] });
 
             await repo.AddAsync(quote!, ct);
+            await queue.EnqueueAsync(quote!.Id, ct);
             return Results.Created($"/api/quotes/{quote!.Id}", quote);
         }).RequireAuthorization("can-edit-quotes");
 

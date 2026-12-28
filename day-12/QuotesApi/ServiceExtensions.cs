@@ -19,6 +19,8 @@ public static class ServiceExtensions
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<QuoteDbContext>());
         services.AddProblemDetails();
         services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton<QuoteCreatedQueue>();
+        services.AddHostedService<QuoteCreatedWorker>();
 
         // JWT settings: Issuer/Audience/lifetimes from appsettings, Key from user-secrets. Validated at startup.
         services.AddJwtOptions(config);
