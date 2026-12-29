@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using Azure.Messaging.ServiceBus;
 
 public static class ServiceExtensions
 {
@@ -21,6 +22,26 @@ public static class ServiceExtensions
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<QuoteCreatedQueue>();
         services.AddHostedService<QuoteCreatedWorker>();
+        if (config["ServiceBus:Namespace"] is { Length: > 0 } sbNamespace)
+        {
+            services.AddSingleton(new ServiceBusClient(sbNamespace, new Azure.Identity.DefaultAzureCredential()));
+            services.AddSingleton<IQuoteEventPublisher, ServiceBusQuoteEventPublisher>();
+
+            services.AddSingleton<ProcessedMessageStore>();
+            services.AddSingleton<IHostedService>(sp => new QuoteEventsConsumer(
+                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<ProcessedMessageStore>(),
+                sp.GetRequiredService<ILogger<QuoteEventsConsumer>>(), "audit", "audit-A"));
+            services.AddSingleton<IHostedService>(sp => new QuoteEventsConsumer(
+                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<ProcessedMessageStore>(),
+                sp.GetRequiredService<ILogger<QuoteEventsConsumer>>(), "audit", "audit-B"));
+            services.AddSingleton<IHostedService>(sp => new QuoteEventsConsumer(
+                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<ProcessedMessageStore>(),
+                sp.GetRequiredService<ILogger<QuoteEventsConsumer>>(), "notifications", "notifications-A"));
+        }
+        else
+        {
+            services.AddSingleton<IQuoteEventPublisher, NoOpQuoteEventPublisher>();
+        }
 
         // JWT settings: Issuer/Audience/lifetimes from appsettings, Key from user-secrets. Validated at startup.
         services.AddJwtOptions(config);
