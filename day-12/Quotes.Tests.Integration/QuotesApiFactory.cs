@@ -43,6 +43,7 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
         builder.UseTestAuth();
                 // Tests never talk to Azure: no Key Vault, no App Insights (overrides my user-secrets).
         builder.UseSetting("KeyVault:Uri", "");
+        builder.UseSetting("ServiceBus:Namespace", "");
         builder.UseSetting("ApplicationInsights:ConnectionString", "");
 
         builder.ConfigureTestServices(services =>

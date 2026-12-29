@@ -17,7 +17,7 @@ public static class QuoteEndpoints
             return Results.Ok(await repo.GetPageAsync(page, size, ct));
         });
 
-        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, QuoteCreatedQueue queue, CancellationToken ct) =>
+        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, QuoteCreatedQueue queue, CancellationToken ct, IQuoteEventPublisher events) =>
         {
            var (quote, error) = Quote.Create(req.Author, req.Text, clock.UtcNow.UtcDateTime, user.FindFirstValue("sub") ?? "");
             if (error is not null)
@@ -25,6 +25,7 @@ public static class QuoteEndpoints
 
             await repo.AddAsync(quote!, ct);
             await queue.EnqueueAsync(quote!.Id, ct);
+            await events.PublishQuoteCreatedAsync(quote!, ct);
             return Results.Created($"/api/quotes/{quote!.Id}", quote);
         }).RequireAuthorization("can-edit-quotes");
 
