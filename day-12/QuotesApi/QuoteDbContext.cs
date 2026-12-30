@@ -7,9 +7,36 @@ public class QuoteDbContext(DbContextOptions<QuoteDbContext> options) : DbContex
 
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<ProcessedMessage> ProcessedMessages => Set<ProcessedMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Day 20: transactional outbox.
+        modelBuilder.Entity<OutboxMessage>(e =>
+        {
+            e.ToTable("OutboxMessages");
+            e.Property(m => m.MessageId).HasMaxLength(OutboxMessage.MaxMessageIdLength).IsRequired();
+            e.HasIndex(m => m.MessageId).IsUnique();
+            e.Property(m => m.Type).HasMaxLength(OutboxMessage.MaxTypeLength).IsRequired();
+            e.Property(m => m.Payload).HasColumnType("nvarchar(max)").IsRequired();
+            e.Property(m => m.LastError).HasMaxLength(OutboxMessage.MaxLastErrorLength);
+            // The relay asks "WHERE SentAt IS NULL ORDER BY Id". A filtered index holds only unsent rows,
+            // so it stays tiny however many rows have been sent, and is already in Id order.
+            e.HasIndex(m => m.Id)
+             .HasDatabaseName("IX_OutboxMessages_Unsent")
+             .HasFilter("[SentAt] IS NULL");
+        });
+
+        // Day 20: consumer idempotency. The composite key is the dedupe rule.
+        modelBuilder.Entity<ProcessedMessage>(e =>
+        {
+            e.ToTable("ProcessedMessages");
+            e.HasKey(m => new { m.Subscription, m.MessageId });
+            e.Property(m => m.Subscription).HasMaxLength(ProcessedMessage.MaxSubscriptionLength);
+            e.Property(m => m.MessageId).HasMaxLength(OutboxMessage.MaxMessageIdLength);
+        });
+
         modelBuilder.Entity<User>(e =>
         {
             e.Property(u => u.Email).HasMaxLength(User.MaxEmailLength).IsRequired();

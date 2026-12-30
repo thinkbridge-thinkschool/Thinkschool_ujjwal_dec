@@ -22,20 +22,24 @@ public static class ServiceExtensions
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<QuoteCreatedQueue>();
         services.AddHostedService<QuoteCreatedWorker>();
+        services.AddOutbox(config);
+
         if (config["ServiceBus:Namespace"] is { Length: > 0 } sbNamespace)
         {
             services.AddSingleton(new ServiceBusClient(sbNamespace, new Azure.Identity.DefaultAzureCredential()));
             services.AddSingleton<IQuoteEventPublisher, ServiceBusQuoteEventPublisher>();
+            // The relay only runs when there is a real broker. Without one, rows wait in the table
+            // (instead of being "sent" to the NoOp publisher and lost) until Service Bus is configured.
+            services.AddHostedService<OutboxRelay>();
 
-            services.AddSingleton<ProcessedMessageStore>();
             services.AddSingleton<IHostedService>(sp => new QuoteEventsConsumer(
-                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<ProcessedMessageStore>(),
+                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<IServiceScopeFactory>(),
                 sp.GetRequiredService<ILogger<QuoteEventsConsumer>>(), "audit", "audit-A"));
             services.AddSingleton<IHostedService>(sp => new QuoteEventsConsumer(
-                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<ProcessedMessageStore>(),
+                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<IServiceScopeFactory>(),
                 sp.GetRequiredService<ILogger<QuoteEventsConsumer>>(), "audit", "audit-B"));
             services.AddSingleton<IHostedService>(sp => new QuoteEventsConsumer(
-                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<ProcessedMessageStore>(),
+                sp.GetRequiredService<ServiceBusClient>(), sp.GetRequiredService<IServiceScopeFactory>(),
                 sp.GetRequiredService<ILogger<QuoteEventsConsumer>>(), "notifications", "notifications-A"));
         }
         else
@@ -110,6 +114,27 @@ options.AddPolicy("can-edit-collections", p => p.RequireAssertion(ctx => HasScop
         
     services.AddScoped<IAuthorizationHandler, QuoteOwnerHandler>();
     return services;
+    }
+
+    // Day 20: transactional outbox. The processor and inbox are always registered (tests use them directly);
+    // OutboxRelay is added with Service Bus in AddInfrastructure.
+    public static IServiceCollection AddOutbox(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddOptions<OutboxOptions>()
+            .Bind(config.GetSection(OutboxOptions.SectionName))
+            .PostConfigure<IHostEnvironment>((o, env) =>
+            {
+                // Crash simulation must never fire outside Development, whatever the config says.
+                if (env.IsDevelopment()) return;
+                o.SimulatePublishFailure = false;
+                o.SimulateCrashAfterPublish = false;
+            });
+        services.AddSingleton<IProcessTerminator, FailFastProcessTerminator>();
+        services.AddScoped<OutboxProcessor>();
+        services.AddScoped<ProcessedMessageInbox>();
+        services.AddScoped<QuoteEventHandler>();
+        services.AddSingleton<IQuoteCreatedWork, SimulatedQuoteCreatedWork>();
+        return services;
     }
 
     // Binds the "Jwt" section to JwtOptions and checks it when the app starts, so a bad config

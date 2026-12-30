@@ -31,7 +31,7 @@ public class MigrationTests(SqlServerFixture sql)
             .ToListAsync();
 
         Assert.Superset(
-            new HashSet<string> { "__EFMigrationsHistory", "Quotes", "Collections", "CollectionItems", "Users", "RefreshTokens" },
+            new HashSet<string> { "__EFMigrationsHistory", "Quotes", "Collections", "CollectionItems", "Users", "RefreshTokens", "OutboxMessages", "ProcessedMessages" },
             tables.ToHashSet());
     }
 }

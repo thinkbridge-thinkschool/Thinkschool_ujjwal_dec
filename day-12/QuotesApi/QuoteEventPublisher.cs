@@ -1,10 +1,11 @@
 // QuoteEventPublisher.cs
-using System.Text.Json;
 using Azure.Messaging.ServiceBus;
 
+// Day 20: publishes one outbox row as-is. The row already carries the MessageId, Type and JSON payload,
+// so a re-send after a crash produces a byte-identical message with the SAME MessageId.
 public interface IQuoteEventPublisher
 {
-    Task PublishQuoteCreatedAsync(Quote quote, CancellationToken ct);
+    Task PublishAsync(OutboxMessage message, CancellationToken ct);
 }
 
 public sealed class ServiceBusQuoteEventPublisher(ServiceBusClient client) : IQuoteEventPublisher, IAsyncDisposable
@@ -12,13 +13,12 @@ public sealed class ServiceBusQuoteEventPublisher(ServiceBusClient client) : IQu
     public const string Topic = "quote-events";
     private readonly ServiceBusSender _sender = client.CreateSender(Topic);
 
-    public Task PublishQuoteCreatedAsync(Quote quote, CancellationToken ct)
+    public Task PublishAsync(OutboxMessage outbox, CancellationToken ct)
     {
-        var body = JsonSerializer.Serialize(new { quoteId = quote.Id, author = quote.Author, text = quote.Text });
-        var message = new ServiceBusMessage(body)
+        var message = new ServiceBusMessage(outbox.Payload)
         {
-            MessageId = $"quote-created-{quote.Id}",
-            Subject = "QuoteCreated",
+            MessageId = outbox.MessageId,
+            Subject = outbox.Type,
             ContentType = "application/json",
         };
         return _sender.SendMessageAsync(message, ct);
@@ -27,7 +27,8 @@ public sealed class ServiceBusQuoteEventPublisher(ServiceBusClient client) : IQu
     public ValueTask DisposeAsync() => _sender.DisposeAsync();
 }
 
+// Used when no Service Bus namespace is configured (tests, local without Azure).
 public sealed class NoOpQuoteEventPublisher : IQuoteEventPublisher
 {
-    public Task PublishQuoteCreatedAsync(Quote quote, CancellationToken ct) => Task.CompletedTask;
+    public Task PublishAsync(OutboxMessage message, CancellationToken ct) => Task.CompletedTask;
 }
