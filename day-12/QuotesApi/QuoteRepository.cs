@@ -21,6 +21,32 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
         return quote;
     }
 
+    public async Task<Quote> AddWithOutboxAsync(Func<Quote> createQuote, DateTime nowUtc, CancellationToken ct)
+    {
+        // Run the whole transaction through the execution strategy. Today the context has no
+        // EnableRetryOnFailure, so this runs once; if retries are switched on later, a retry replays the
+        // whole block (an explicit transaction cannot be retried statement by statement).
+        var strategy = db.Database.CreateExecutionStrategy();
+        var quote = await strategy.ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();   // a retried attempt starts from nothing
+            var q = createQuote();
+
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            db.Quotes.Add(q);
+            await db.SaveChangesAsync(ct);   // INSERT the quote, gets its Id (still uncommitted)
+
+            db.OutboxMessages.Add(OutboxMessage.QuoteCreated(q, nowUtc));
+            await db.SaveChangesAsync(ct);   // INSERT the outbox row in the same transaction
+
+            await tx.CommitAsync(ct);        // both rows become visible together, or neither does
+            return q;
+        });
+
+        logger.LogInformation("Created quote {QuoteId} by {Author} with outbox message", quote.Id, quote.Author);
+        return quote;
+    }
+
     public async Task UpdateAsync(Quote quote, CancellationToken ct)
     {
         await db.SaveChangesAsync(ct);

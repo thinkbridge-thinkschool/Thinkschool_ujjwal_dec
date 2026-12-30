@@ -17,16 +17,19 @@ public static class QuoteEndpoints
             return Results.Ok(await repo.GetPageAsync(page, size, ct));
         });
 
-        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, QuoteCreatedQueue queue, CancellationToken ct, IQuoteEventPublisher events) =>
+        group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, QuoteCreatedQueue queue, CancellationToken ct) =>
         {
-           var (quote, error) = Quote.Create(req.Author, req.Text, clock.UtcNow.UtcDateTime, user.FindFirstValue("sub") ?? "");
+            var now = clock.UtcNow.UtcDateTime;
+            var owner = user.FindFirstValue("sub") ?? "";
+            var (_, error) = Quote.Create(req.Author, req.Text, now, owner);
             if (error is not null)
                 return Results.ValidationProblem(new Dictionary<string, string[]> { [error.Field] = [error.Message] });
 
-            await repo.AddAsync(quote!, ct);
-            await queue.EnqueueAsync(quote!.Id, ct);
-            await events.PublishQuoteCreatedAsync(quote!, ct);
-            return Results.Created($"/api/quotes/{quote!.Id}", quote);
+            // Day 20: quote + outbox row in one transaction. No Service Bus call here any more:
+            // OutboxRelay publishes the row, so a broker outage can't lose the event or fail the request.
+            var quote = await repo.AddWithOutboxAsync(() => Quote.Create(req.Author, req.Text, now, owner).Quote!, now, ct);
+            await queue.EnqueueAsync(quote.Id, ct);   // Day 18 in-process queue, after commit
+            return Results.Created($"/api/quotes/{quote.Id}", quote);
         }).RequireAuthorization("can-edit-quotes");
 
         // Live (not soft-deleted) quotes. "count" can't match {id:int}, so the routes don't clash.
