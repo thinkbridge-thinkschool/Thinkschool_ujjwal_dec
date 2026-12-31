@@ -50,6 +50,9 @@ if (builder.Configuration["ApplicationInsights:ConnectionString"] is { Length: >
 builder.Services.AddHealthChecks();
 var app = builder.Build();
 
+// First, so logging, CORS and the rate limiter all see the real client IP (see AddClientIpFromProxy).
+app.UseForwardedHeaders();
+
 // Puts this request's TraceId on every log line written while handling it.
 // Uses the OpenTelemetry trace id, so a log line can be looked up as a trace in the dashboard.
 app.Use(async (ctx, next) =>
@@ -64,6 +67,10 @@ app.UseSerilogRequestLogging();
 // Before the error handler and auth, so preflight OPTIONS is answered here and every
 // response, 401 and 500 included, carries the CORS headers the browser needs to read it.
 app.UseCors();
+
+// After CORS, so a 429 carries the CORS headers and the browser app can read it.
+// Only endpoints with RequireRateLimiting("auth") are limited (login, register).
+app.UseRateLimiter();
 
 app.UseExceptionHandler();   // unhandled exceptions become ProblemDetails (500)
 app.UseStatusCodePages();  

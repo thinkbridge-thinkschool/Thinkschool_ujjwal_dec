@@ -19,6 +19,8 @@ public static class ServiceExtensions
         // MediatR finds every IRequestHandler in this project and registers it.
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<QuoteDbContext>());
         services.AddProblemDetails();
+        services.AddClientIpFromProxy();
+        services.AddAuthRateLimiting(config);
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<QuoteCreatedQueue>();
         services.AddHostedService<QuoteCreatedWorker>();

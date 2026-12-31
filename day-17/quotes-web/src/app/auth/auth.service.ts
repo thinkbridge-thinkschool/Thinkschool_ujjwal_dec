@@ -28,6 +28,12 @@ function refreshTokenOf(body: TokenResponse): string | null {
     : null;
 }
 
+/** POST /api/auth/register answers 201 with this (AuthEndpoints.cs RegisterResponse). */
+export interface RegisteredUser {
+  id: number;
+  email: string;
+}
+
 /** How long logout waits for the server before clearing the session anyway. */
 export const LOGOUT_TIMEOUT_MS = 5000;
 
@@ -56,6 +62,15 @@ export class AuthService {
     const token = this.token();
     return token === null ? null : readJwtSubject(token);
   });
+
+  /**
+   * POST /api/auth/register (AuthEndpoints.cs). Creates the account only: it
+   * does not sign in, so callers follow up with login(). Answers 201 with
+   * { id, email }; 409 when the email is taken; 400 ValidationProblem otherwise.
+   */
+  register(email: string, password: string): Observable<RegisteredUser> {
+    return this.http.post<RegisteredUser>(this.api('/api/auth/register'), { email, password });
+  }
 
   login(email: string, password: string): Observable<void> {
     return this.http.post<unknown>(this.api('/api/auth/login'), { email, password }).pipe(

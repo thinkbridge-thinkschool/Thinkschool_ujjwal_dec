@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FieldTree, FormField, form, submit, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
-import { asAppError } from '../http/app-error';
+import { TOO_MANY_ATTEMPTS_MESSAGE, asAppError } from '../http/app-error';
 import { AuthService } from './auth.service';
 import { emailError, passwordError } from './login-validators';
 
@@ -58,9 +58,11 @@ export class LoginFormComponent {
           this.formError.set(
             error === null
               ? 'Could not sign in.'
-              : error.kind === 'unauthorized'
-                ? WRONG_CREDENTIALS_MESSAGE
-                : error.message,
+              : error.status === 429
+                ? TOO_MANY_ATTEMPTS_MESSAGE
+                : error.kind === 'unauthorized'
+                  ? WRONG_CREDENTIALS_MESSAGE
+                  : error.message,
           );
         }
         return undefined;

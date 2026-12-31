@@ -23,6 +23,8 @@ export const NETWORK_MESSAGE =
   "Can't reach the server. Check your connection and try again." +
   (isDevMode() ? ' (Dev: is the API running on http://localhost:5143?)' : '');
 export const SERVER_MESSAGE = 'Something went wrong on our side. Please try again.';
+/** 429 from the API's "auth" rate limit (login, register: 5 attempts a minute per client). */
+export const TOO_MANY_ATTEMPTS_MESSAGE = 'Too many attempts. Please wait a minute and try again.';
 
 /**
  * The one error type components see for a failed API call. The error
