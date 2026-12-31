@@ -13,7 +13,11 @@ public static class ServiceExtensions
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
     {
         // SQL Server. The connection string is never in appsettings: user-secrets locally, injected by tests.
-        services.AddDbContext<QuoteDbContext>(o => o.UseSqlServer(config.GetConnectionString("Quotes")));
+        // Day 21: the interceptor counts SQL commands for /dev/metrics and the cache tests.
+        services.AddDbContext<QuoteDbContext>((sp, o) => o
+            .UseSqlServer(config.GetConnectionString("Quotes"))
+            .AddInterceptors(sp.GetRequiredService<DbCommandCounter>()));
+        services.AddQuoteListCache(config);
         services.AddScoped<IQuoteRepository, QuoteRepository>();
         services.AddScoped<ICollectionRepository, CollectionRepository>();
         // MediatR finds every IRequestHandler in this project and registers it.

@@ -7,14 +7,15 @@ public static class QuoteEndpoints
     {
         var group = app.MapGroup("/api/quotes");
 
-        group.MapGet("/", async (IQuoteRepository repo, CancellationToken ct, int page = 1, int size = 10) =>
+        // Day 21: served through HybridCache (see QuoteListCache). The key holds every query parameter (page, size).
+        group.MapGet("/", async (QuoteListCache cache, CancellationToken ct, int page = 1, int size = 10) =>
         {
             var errors = new Dictionary<string, string[]>();
             if (page < 1) errors["page"] = ["page must be 1 or greater."];
             if (size is < 1 or > 100) errors["size"] = ["size must be between 1 and 100."];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
-            return Results.Ok(await repo.GetPageAsync(page, size, ct));
+            return Results.Ok(await cache.GetPageAsync(page, size, ct));
         });
 
         group.MapPost("/", async (CreateQuoteRequest req, IQuoteRepository repo, IClock clock, ClaimsPrincipal user, QuoteCreatedQueue queue, CancellationToken ct) =>

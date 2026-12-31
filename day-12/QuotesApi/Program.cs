@@ -107,4 +107,7 @@ app.MapAuthEndpoints();
 app.MapCollectionEndpoints();
 app.MapAuthorEndpoints();
 app.MapHealthChecks("/health");
+// Day 21: cache/DB counters for the load test. Never mapped outside Development.
+if (app.Environment.IsDevelopment())
+    app.MapDevMetrics();
 app.Run();
