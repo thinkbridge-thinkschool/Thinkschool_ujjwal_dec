@@ -27,6 +27,9 @@ h2:focus {
 }
 
 .new {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-5);
   margin-bottom: var(--space-6);
   padding: var(--space-5);
   background: var(--surface);
@@ -104,4 +107,15 @@ h2:focus {
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
+}
+
+/* Create form: everything in the first column, the illustration beside it (hidden on narrow screens). */
+.new > * {
+  grid-column: 1;
+}
+
+.new > .new-art {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
 }

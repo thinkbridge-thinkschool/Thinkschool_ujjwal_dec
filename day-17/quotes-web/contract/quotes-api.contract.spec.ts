@@ -10,6 +10,9 @@
  *   CollectionEndpoints.cs   GET /api/collections and every /api/collections/{id}... read need a token
  *   AuthorEndpoints.cs       GET /api/authors/stats  anonymous
  *   AuthEndpoints.cs:21-25   POST /api/auth/login  blank email/password -> ValidationProblem "credentials"
+ *   AuthEndpoints.cs         POST /api/auth/register  bad email -> ValidationProblem "email",
+ *                            password < 8 chars -> ValidationProblem "password". Only these 400 cases are
+ *                            pinned here: a 201 or 409 would create a user in the real database.
  *   Quote.cs:6-11            Id, Author, Text, CreatedAt, IsDeleted, OwnerId (camelCase JSON)
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -120,6 +123,22 @@ describe('Quotes API contract (real API, anonymous)', () => {
       'credentials',
     );
     expect(messages[0]).toBe('email and password are required.');
+  });
+
+  it('f1) POST /api/auth/register with a malformed email -> 400 ValidationProblemDetails "email"', async () => {
+    const messages = expectValidationProblem(
+      await postJson('/api/auth/register', { email: 'not-an-email', password: 'long-enough-1' }),
+      'email',
+    );
+    expect(messages[0]).toBe('email must be a valid email address.');
+  });
+
+  it('f2) POST /api/auth/register with a 7-character password -> 400 ValidationProblemDetails "password"', async () => {
+    const messages = expectValidationProblem(
+      await postJson('/api/auth/register', { email: 'contract@example.com', password: '1234567' }),
+      'password',
+    );
+    expect(messages[0]).toBe('password must be at least 8 characters.');
   });
 
   // {id:int} parses the segment as Int32. Anonymous DELETE tells the two cases

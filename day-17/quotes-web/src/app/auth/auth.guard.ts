@@ -36,3 +36,15 @@ export const authMatchGuard: CanMatchFn = (_route, segments) => {
     : `/${segments.map((s) => s.path).join('/')}`;
   return loginRedirect(returnUrl);
 };
+
+/**
+ * The opposite check, for pages only a logged-out visitor needs (/register):
+ * a logged-in user is sent to the home page. As a canMatch guard it runs
+ * before the page's chunk is downloaded, like authMatchGuard.
+ */
+export const guestGuard: CanActivateFn = () =>
+  inject(AuthService).isLoggedIn() ? inject(Router).createUrlTree(['/']) : true;
+
+/** guestGuard for canMatch. Returns a UrlTree (never false), so no other route can match instead. */
+export const guestMatchGuard: CanMatchFn = () =>
+  inject(AuthService).isLoggedIn() ? inject(Router).createUrlTree(['/']) : true;

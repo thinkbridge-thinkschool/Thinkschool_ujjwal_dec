@@ -2,7 +2,7 @@ import { Type } from '@angular/core';
 import { Route } from '@angular/router';
 
 import { routes } from './app.routes';
-import { authGuard, authMatchGuard } from './auth/auth.guard';
+import { authGuard, authMatchGuard, guestGuard, guestMatchGuard } from './auth/auth.guard';
 import { CreateQuotePageComponent } from './pages/create-quote-page.component';
 import { HomePageComponent } from './pages/home-page.component';
 import { LoginPageComponent } from './pages/login-page.component';
@@ -10,6 +10,7 @@ import { AuthorsPageComponent } from './pages/authors-page.component';
 import { CollectionPageComponent } from './pages/collection-page.component';
 import { CollectionsPageComponent } from './pages/collections-page.component';
 import { QuoteDetailPageComponent } from './pages/quote-detail-page.component';
+import { RegisterPageComponent } from './pages/register-page.component';
 import { canonicalQuoteIdGuard } from './quotes/quote-id';
 
 function route(path: string): Route {
@@ -32,6 +33,7 @@ describe('app routes', () => {
 
   it.each<[string, Type<unknown>, string]>([
     ['login', LoginPageComponent, 'Log in · Quotes'],
+    ['register', RegisterPageComponent, 'Create an account · Quotes'],
     ['quotes/new', CreateQuotePageComponent, 'Add a quote · Quotes'],
     ['quotes/new/reactive', CreateQuotePageComponent, 'Add a quote (Reactive Forms) · Quotes'],
     ['quotes/:id', QuoteDetailPageComponent, 'Quote · Quotes'],
@@ -82,6 +84,11 @@ describe('app routes', () => {
       expect(route(path).canActivate).toEqual([authGuard]);
     },
   );
+
+  it('register is for logged-out visitors only (guestMatchGuard + guestGuard)', () => {
+    expect(route('register').canMatch).toEqual([guestMatchGuard]);
+    expect(route('register').canActivate).toEqual([guestGuard]);
+  });
 
   it('authors is public', () => {
     expect(route('authors').canMatch).toBeUndefined();

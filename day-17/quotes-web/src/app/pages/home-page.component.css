@@ -1,3 +1,9 @@
+/* Anchor for the backdrop illustration: it sits behind the content (z-index -1) inside this context. */
+.home {
+  position: relative;
+  isolation: isolate;
+}
+
 .hero {
   max-width: 40rem;
   margin: var(--space-5) auto var(--space-7);

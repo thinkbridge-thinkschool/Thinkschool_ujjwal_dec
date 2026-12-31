@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { TOO_MANY_ATTEMPTS_MESSAGE } from '../http/app-error';
 import { AuthService } from './auth.service';
 import { LoginFormComponent, WRONG_CREDENTIALS_MESSAGE } from './login-form.component';
 import { EMAIL_MESSAGE, PASSWORD_MESSAGE } from './login-validators';
@@ -70,6 +71,26 @@ describe('LoginFormComponent', () => {
     await settle();
 
     expect(root.querySelector('.form-error')?.textContent?.trim()).toBe(WRONG_CREDENTIALS_MESSAGE);
+    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(false);
+  });
+
+  it('shows "too many attempts" for 429 and stays logged out', async () => {
+    await fillAndSubmit('ada@example.com', 'pw');
+    http.expectOne('/api/auth/login').flush(
+      {
+        title: 'Too many requests',
+        status: 429,
+        detail: 'Too many attempts. Please wait and try again.',
+      },
+      {
+        status: 429,
+        statusText: 'Too Many Requests',
+        headers: { 'Content-Type': 'application/problem+json', 'Retry-After': '60' },
+      },
+    );
+    await settle();
+
+    expect(root.querySelector('.form-error')?.textContent?.trim()).toBe(TOO_MANY_ATTEMPTS_MESSAGE);
     expect(TestBed.inject(AuthService).isLoggedIn()).toBe(false);
   });
 

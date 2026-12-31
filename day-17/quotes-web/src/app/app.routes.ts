@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, authMatchGuard } from './auth/auth.guard';
+import { authGuard, authMatchGuard, guestGuard, guestMatchGuard } from './auth/auth.guard';
 import { HomePageComponent } from './pages/home-page.component';
 import { canonicalQuoteIdGuard } from './quotes/quote-id';
 
@@ -16,6 +16,15 @@ export const routes: Routes = [
     path: 'login',
     loadComponent: () => import('./pages/login-page.component').then((m) => m.LoginPageComponent),
     title: 'Log in · Quotes',
+  },
+  {
+    path: 'register',
+    loadComponent: () =>
+      import('./pages/register-page.component').then((m) => m.RegisterPageComponent),
+    // Logged-in users are sent home, before the chunk is even downloaded.
+    canMatch: [guestMatchGuard],
+    canActivate: [guestGuard],
+    title: 'Create an account · Quotes',
   },
   {
     path: 'quotes/new',

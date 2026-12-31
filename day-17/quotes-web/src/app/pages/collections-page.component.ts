@@ -6,6 +6,8 @@ import { Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { CollectionSummary, collectionMessage, nameError } from '../collections/collection';
 import { CollectionsService } from '../collections/collections.service';
 import { asAppError } from '../http/app-error';
+import { CollectionStackIllustrationComponent } from '../illustrations/collection-stack.illustration';
+import { EmptyCollectionsIllustrationComponent } from '../illustrations/empty-collections.illustration';
 import { LoadStateComponent, LoadStatus } from '../shared/load-state.component';
 
 export const COLLECTIONS_FAILED_MESSAGE = 'Something went wrong while loading your collections.';
@@ -19,7 +21,12 @@ type ListState =
 /** /collections (logged in only): my collections, and a form to start a new one. */
 @Component({
   selector: 'app-collections-page',
-  imports: [RouterLink, LoadStateComponent],
+  imports: [
+    RouterLink,
+    LoadStateComponent,
+    CollectionStackIllustrationComponent,
+    EmptyCollectionsIllustrationComponent,
+  ],
   template: `
     <section class="page narrow">
       <header class="hero">
@@ -55,9 +62,13 @@ type ListState =
           <p class="form-error" role="alert">{{ message }}</p>
         }
         <p class="success" role="status">{{ createStatus() }}</p>
+        <app-collection-stack-illustration class="new-art" />
       </form>
 
       <div [attr.aria-busy]="viewStatus() === 'loading' ? 'true' : null">
+        @if (viewStatus() === 'empty') {
+          <app-empty-collections-illustration />
+        }
         <app-load-state
           [status]="viewStatus()"
           loadingText="Loading your collections…"

@@ -3,7 +3,6 @@
 // so it survives restarts and is shared by every consumer instance.
 // Follow-up: claim-first. The first version checked, did the work, then inserted (check-then-act),
 // so two competing consumers could both run the work for the same message.
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 public sealed class ProcessedMessageInbox(QuoteDbContext db, IClock clock)
@@ -40,7 +39,7 @@ public sealed class ProcessedMessageInbox(QuoteDbContext db, IClock clock)
             {
                 await db.SaveChangesAsync(ct);   // the claim; blocks here while another consumer holds it
             }
-            catch (DbUpdateException ex) when (IsUniqueKeyViolation(ex))
+            catch (DbUpdateException ex) when (SqlErrors.IsUniqueKeyViolation(ex))
             {
                 await tx.RollbackAsync(CancellationToken.None);
                 db.ChangeTracker.Clear();
@@ -62,8 +61,4 @@ public sealed class ProcessedMessageInbox(QuoteDbContext db, IClock clock)
             return true;
         });
     }
-
-    // 2627: PRIMARY KEY / UNIQUE constraint violation. 2601: duplicate key in a unique index.
-    private static bool IsUniqueKeyViolation(DbUpdateException ex) =>
-        ex.InnerException is SqlException { Number: 2627 or 2601 };
 }

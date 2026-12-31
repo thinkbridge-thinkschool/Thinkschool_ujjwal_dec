@@ -16,13 +16,16 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 public sealed class QuotesApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _serverConnectionString;
+    private readonly IReadOnlyDictionary<string, string> _settings;
     private readonly string _databaseName = $"quotes_test_{Guid.NewGuid():N}";
     private bool _dropped;
 
     // serverConnectionString comes from SqlServerFixture: the shared container, pointing at master.
-    public QuotesApiFactory(string serverConnectionString)
+    // settings override any configuration value for this one app, e.g. a low rate limit.
+    public QuotesApiFactory(string serverConnectionString, IReadOnlyDictionary<string, string>? settings = null)
     {
         _serverConnectionString = serverConnectionString;
+        _settings = settings ?? new Dictionary<string, string>();
     }
 
     // The same server, but this factory's own database. It doesn't exist yet: the app's own
@@ -45,6 +48,12 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("KeyVault:Uri", "");
         builder.UseSetting("ServiceBus:Namespace", "");
         builder.UseSetting("ApplicationInsights:ConnectionString", "");
+        // Every request in a test comes from the same (empty) client IP, so the real limit of 5 logins
+        // a minute would trip ordinary tests. Rate-limit tests pass a low limit through `settings`.
+        builder.UseSetting("RateLimiting:Auth:PermitLimit", "10000");
+
+        foreach (var (key, value) in _settings)
+            builder.UseSetting(key, value);
 
         builder.ConfigureTestServices(services =>
         {

@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { QuoteFrameIllustrationComponent } from '../illustrations/quote-frame.illustration';
 import { QuoteDetailComponent } from '../quotes/quote-detail.component';
 import { parseQuoteId } from '../quotes/quote-id';
 import { QuoteTransitionService, quoteTextTransitionName } from '../quotes/quote-transition';
@@ -9,7 +10,7 @@ import { LoadStateComponent } from '../shared/load-state.component';
 /** /quotes/:id: validates the id, then reuses QuoteDetailComponent (loading, 404 and error states). */
 @Component({
   selector: 'app-quote-detail-page',
-  imports: [RouterLink, QuoteDetailComponent, LoadStateComponent],
+  imports: [RouterLink, QuoteDetailComponent, LoadStateComponent, QuoteFrameIllustrationComponent],
   styles: `
     h2 {
       margin: var(--space-4) 0 var(--space-5);
@@ -20,13 +21,22 @@ import { LoadStateComponent } from '../shared/load-state.component';
       margin: 0;
       font-size: var(--text-sm);
     }
+
+    /* Room in the corners for the frame illustration, so it never sits on the text. */
+    .framed {
+      position: relative;
+      padding: var(--space-7) var(--space-5);
+    }
   `,
   template: `
     <section class="page narrow">
       <p class="back"><a routerLink="/">← All quotes</a></p>
       <h2>Quote {{ id() }}</h2>
       @if (quoteId(); as quoteId) {
-        <app-quote-detail [quoteId]="quoteId" [transitionName]="transitionName()" />
+        <div class="framed">
+          <app-quote-frame-illustration />
+          <app-quote-detail [quoteId]="quoteId" [transitionName]="transitionName()" />
+        </div>
       } @else {
         <app-load-state status="error" [errorText]="invalidIdMessage()" />
       }

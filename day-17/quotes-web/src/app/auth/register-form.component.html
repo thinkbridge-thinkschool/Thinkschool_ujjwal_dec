@@ -1,0 +1,79 @@
+<form class="login" (submit)="onSubmit($event)" novalidate aria-labelledby="register-heading">
+  <h2 id="register-heading">Create an account</h2>
+
+  <div class="field">
+    <label for="register-email">Email</label>
+    <input
+      id="register-email"
+      type="email"
+      autocomplete="username"
+      aria-required="true"
+      [formField]="registerForm.email"
+      [attr.aria-invalid]="showError(registerForm.email) ? 'true' : null"
+      [attr.aria-describedby]="showError(registerForm.email) ? 'register-email-error' : null"
+    />
+    @if (showError(registerForm.email)) {
+      <p id="register-email-error" class="field-error" role="alert">
+        {{ firstError(registerForm.email) }}
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="register-password">Password</label>
+    <input
+      id="register-password"
+      type="password"
+      autocomplete="new-password"
+      aria-required="true"
+      [formField]="registerForm.password"
+      [attr.aria-invalid]="showError(registerForm.password) ? 'true' : null"
+      [attr.aria-describedby]="
+        showError(registerForm.password) ? 'register-password-error' : 'register-password-hint'
+      "
+    />
+    @if (showError(registerForm.password)) {
+      <p id="register-password-error" class="field-error" role="alert">
+        {{ firstError(registerForm.password) }}
+      </p>
+    } @else {
+      <p id="register-password-hint" class="field-hint">At least 8 characters.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="register-confirm">Confirm password</label>
+    <input
+      id="register-confirm"
+      type="password"
+      autocomplete="new-password"
+      aria-required="true"
+      [formField]="registerForm.confirmPassword"
+      [attr.aria-invalid]="showError(registerForm.confirmPassword) ? 'true' : null"
+      [attr.aria-describedby]="
+        showError(registerForm.confirmPassword) ? 'register-confirm-error' : null
+      "
+    />
+    @if (showError(registerForm.confirmPassword)) {
+      <p id="register-confirm-error" class="field-error" role="alert">
+        {{ firstError(registerForm.confirmPassword) }}
+      </p>
+    }
+  </div>
+
+  @if (formErrors().length > 0) {
+    <div class="form-errors" role="alert">
+      @for (message of formErrors(); track $index) {
+        <p class="form-error">{{ message }}</p>
+      }
+    </div>
+  }
+
+  <button
+    type="submit"
+    [disabled]="registerForm().submitting()"
+    [attr.aria-busy]="registerForm().submitting() ? 'true' : null"
+  >
+    {{ registerForm().submitting() ? 'Creating account…' : 'Create account' }}
+  </button>
+</form>

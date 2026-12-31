@@ -62,6 +62,33 @@ describe('authGuard on the real routes', () => {
     expect(harness.routeNativeElement?.querySelector('#quote-author')).not.toBeNull();
   });
 
+  it('a logged-out visitor can open /register', async () => {
+    await harness.navigateByUrl('/register');
+    expect(router.url).toBe('/register');
+    expect(harness.routeNativeElement?.querySelector('#register-email')).not.toBeNull();
+  });
+
+  it('a logged-in user who opens /register is sent home', async () => {
+    logIn();
+    await harness.navigateByUrl('/register');
+    expect(router.url).toBe('/');
+    expect(harness.routeNativeElement?.querySelector('#register-email')).toBeNull();
+    // Home loads its first page of quotes; answer it so verify() passes.
+    http.match((r) => r.url.startsWith('/api/quotes')).forEach((r) => r.flush([]));
+  });
+
+  it('login page links to /register, and register links back to /login', async () => {
+    await harness.navigateByUrl('/login');
+    const create =
+      harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/register"]');
+    expect(create?.textContent?.trim()).toBe('Create an account');
+
+    await harness.navigateByUrl('/register');
+    const back = harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/login"]');
+    expect(back?.textContent?.trim()).toBe('Log in');
+    expect(back?.parentElement?.textContent).toContain('Already have an account?');
+  });
+
   it('goes back to the returnUrl after logging in', async () => {
     await harness.navigateByUrl('/quotes/new/reactive');
     expect(router.url).toContain('/login');

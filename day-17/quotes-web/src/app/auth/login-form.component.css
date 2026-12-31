@@ -56,3 +56,21 @@ h2 {
 button[type='submit'] {
   width: 100%;
 }
+
+/* Register form: hint under the password, and a stack of server messages. */
+.field-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.form-errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.form-errors .form-error {
+  margin-bottom: 0;
+}
