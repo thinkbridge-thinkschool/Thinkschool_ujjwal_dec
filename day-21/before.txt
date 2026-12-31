@@ -1,0 +1,43 @@
+This is ApacheBench, Version 2.3 <$Revision: 1903618 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking 127.0.0.1 (be patient)
+
+
+Server Software:        Kestrel
+Server Hostname:        127.0.0.1
+Server Port:            5143
+
+Document Path:          /api/quotes
+Document Length:        1459 bytes
+
+Concurrency Level:      50
+Time taken for tests:   24.436 seconds
+Complete requests:      16148
+Failed requests:        0
+Keep-Alive requests:    0
+Total transferred:      25804504 bytes
+HTML transferred:       23559932 bytes
+Requests per second:    660.82 [#/sec] (mean)
+Time per request:       75.663 [ms] (mean)
+Time per request:       1.513 [ms] (mean, across all concurrent requests)
+Transfer rate:          1031.24 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0   16 230.7      8    6745
+Processing:     1   25  18.2     21     263
+Waiting:        1   21  17.5     17     263
+Total:          1   41 231.5     30    6773
+
+Percentage of the requests served within a certain time (ms)
+  50%     30
+  66%     33
+  75%     36
+  80%     38
+  90%     46
+  95%     59
+  98%     89
+  99%    130
+ 100%   6773 (longest request)

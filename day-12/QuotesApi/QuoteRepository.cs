@@ -1,7 +1,9 @@
 // QuoteRepository.cs
 using Microsoft.EntityFrameworkCore;
 
-public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger) : IQuoteRepository
+// Every write invalidates the cached quote lists (tag "quotes"), always AFTER the commit:
+// invalidating before it would let a concurrent reader re-cache the old rows.
+public class QuoteRepository(QuoteDbContext db, QuoteListCache listCache, ILogger<QuoteRepository> logger) : IQuoteRepository
 {
     public async Task<IReadOnlyList<Quote>> GetPageAsync(int page, int size, CancellationToken ct) =>
         await db.Quotes.AsNoTracking()
@@ -17,6 +19,7 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
     {
         db.Quotes.Add(quote);
         await db.SaveChangesAsync(ct);
+        await listCache.InvalidateAsync();
         logger.LogInformation("Created quote {QuoteId} by {Author}", quote.Id, quote.Author);
         return quote;
     }
@@ -42,14 +45,18 @@ public class QuoteRepository(QuoteDbContext db, ILogger<QuoteRepository> logger)
             await tx.CommitAsync(ct);        // both rows become visible together, or neither does
             return q;
         });
+        await listCache.InvalidateAsync();   // after the strategy returned, so the transaction is committed
 
         logger.LogInformation("Created quote {QuoteId} by {Author} with outbox message", quote.Id, quote.Author);
         return quote;
     }
 
+    // Used by soft delete today, and by any future update/restore: all of them invalidate here.
+    // SaveChangesAsync commits its own transaction (no explicit one is open), so the data is committed.
     public async Task UpdateAsync(Quote quote, CancellationToken ct)
     {
         await db.SaveChangesAsync(ct);
+        await listCache.InvalidateAsync();
         logger.LogInformation("Updated quote {QuoteId} (deleted: {IsDeleted})", quote.Id, quote.IsDeleted);
     }
 

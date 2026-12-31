@@ -48,6 +48,9 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("KeyVault:Uri", "");
         builder.UseSetting("ServiceBus:Namespace", "");
         builder.UseSetting("ApplicationInsights:ConnectionString", "");
+        // The factory runs as Development, which would pick up the local Redis from appsettings.Development.json.
+        // Tests use HybridCache L1 only, so each test app starts with its own empty cache.
+        builder.UseSetting("Redis:Configuration", "");
         // Every request in a test comes from the same (empty) client IP, so the real limit of 5 logins
         // a minute would trip ordinary tests. Rate-limit tests pass a low limit through `settings`.
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "10000");
