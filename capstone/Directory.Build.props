@@ -1,0 +1,6 @@
+<Project>
+  <!-- Shared by every capstone project. Kept inside capstone/ so it never affects day-12. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
