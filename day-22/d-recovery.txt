@@ -1,0 +1,2 @@
+{"author":"Ada","bio":"Ada is a much-quoted author. (Served by AuthorBioStub.)"}
+HTTP 200 in 0.060199s

@@ -109,5 +109,8 @@ app.MapAuthorEndpoints();
 app.MapHealthChecks("/health");
 // Day 21: cache/DB counters for the load test. Never mapped outside Development.
 if (app.Environment.IsDevelopment())
+{
     app.MapDevMetrics();
+    app.MapDevResilience();   // Day 22: breaker state and resilience counters
+}
 app.Run();

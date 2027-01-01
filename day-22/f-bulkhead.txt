@@ -1,0 +1,44 @@
+This is ApacheBench, Version 2.3 <$Revision: 1903618 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking 127.0.0.1 (be patient).....done
+
+
+Server Software:        Kestrel
+Server Hostname:        127.0.0.1
+Server Port:            5143
+
+Document Path:          /api/authors/Ada/bio
+Document Length:        80 bytes
+
+Concurrency Level:      30
+Time taken for tests:   2.497 seconds
+Complete requests:      60
+Failed requests:        47
+   (Connect: 0, Receive: 0, Length: 47, Exceptions: 0)
+Non-2xx responses:      47
+Total transferred:      22399 bytes
+HTML transferred:       13589 bytes
+Requests per second:    24.03 [#/sec] (mean)
+Time per request:       1248.499 [ms] (mean)
+Time per request:       41.617 [ms] (mean, across all concurrent requests)
+Transfer rate:          8.76 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        1   14  10.5      9      37
+Processing:     3  224 416.1     36    1641
+Waiting:        3  223 415.5     33    1641
+Total:          6  238 423.2     49    1665
+
+Percentage of the requests served within a certain time (ms)
+  50%     49
+  66%     55
+  75%     69
+  80%    851
+  90%    886
+  95%    893
+  98%   1639
+  99%   1665
+ 100%   1665 (longest request)
