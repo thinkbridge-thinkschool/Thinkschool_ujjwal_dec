@@ -18,6 +18,7 @@ public static class ServiceExtensions
             .UseSqlServer(config.GetConnectionString("Quotes"))
             .AddInterceptors(sp.GetRequiredService<DbCommandCounter>()));
         services.AddQuoteListCache(config);
+        services.AddAuthorBioClient();   // Day 22: outbound call with bulkhead, timeouts, retry, breaker
         services.AddScoped<IQuoteRepository, QuoteRepository>();
         services.AddScoped<ICollectionRepository, CollectionRepository>();
         // MediatR finds every IRequestHandler in this project and registers it.
