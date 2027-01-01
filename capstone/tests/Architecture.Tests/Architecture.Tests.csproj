@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BuildingBlocks\Messaging\Messaging.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\SharedKernel\SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\Host\Quotes.Host\Quotes.Host.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Collections\Collections.Application\Collections.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Collections\Collections.Contracts\Collections.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Collections\Collections.Domain\Collections.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Collections\Collections.Infrastructure\Collections.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Identity.Application\Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Identity.Contracts\Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Identity.Domain\Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Identity.Infrastructure\Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Notifications\Notifications.Application\Notifications.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Notifications\Notifications.Contracts\Notifications.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Notifications\Notifications.Domain\Notifications.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Notifications\Notifications.Infrastructure\Notifications.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Quotes\Quotes.Application\Quotes.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Quotes\Quotes.Contracts\Quotes.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Quotes\Quotes.Domain\Quotes.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Quotes\Quotes.Infrastructure\Quotes.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,39 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Messaging/Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/SharedKernel/SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Host/">
+    <Project Path="src/Host/Quotes.Host/Quotes.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Collections/">
+    <Project Path="src/Modules/Collections/Collections.Application/Collections.Application.csproj" />
+    <Project Path="src/Modules/Collections/Collections.Contracts/Collections.Contracts.csproj" />
+    <Project Path="src/Modules/Collections/Collections.Domain/Collections.Domain.csproj" />
+    <Project Path="src/Modules/Collections/Collections.Infrastructure/Collections.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Identity.Application/Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/Identity.Contracts/Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/Identity.Domain/Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Notifications/">
+    <Project Path="src/Modules/Notifications/Notifications.Application/Notifications.Application.csproj" />
+    <Project Path="src/Modules/Notifications/Notifications.Contracts/Notifications.Contracts.csproj" />
+    <Project Path="src/Modules/Notifications/Notifications.Domain/Notifications.Domain.csproj" />
+    <Project Path="src/Modules/Notifications/Notifications.Infrastructure/Notifications.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Quotes/">
+    <Project Path="src/Modules/Quotes/Quotes.Application/Quotes.Application.csproj" />
+    <Project Path="src/Modules/Quotes/Quotes.Contracts/Quotes.Contracts.csproj" />
+    <Project Path="src/Modules/Quotes/Quotes.Domain/Quotes.Domain.csproj" />
+    <Project Path="src/Modules/Quotes/Quotes.Infrastructure/Quotes.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/Collections.UnitTests/Collections.UnitTests.csproj" />
+  </Folder>
+</Solution>
